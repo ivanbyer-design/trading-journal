@@ -708,6 +708,15 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .mind-q~.mind-q{margin-top:10px;}
 .mind-seg button{min-width:0;height:34px;font-size:12px;}
 .mind-seg button.on{border-color:var(--mc)!important;color:var(--mc)!important;background:color-mix(in srgb,var(--mc) 16%,transparent)!important;}
+.mind-list{display:flex;flex-direction:column;gap:5px;}
+.mind-list button{display:flex;align-items:center;gap:9px;text-align:left;padding:8px 10px;border-radius:8px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-family:inherit;font-size:12.5px;line-height:1.3;cursor:pointer;}
+.mind-list button:hover{border-color:var(--mc);}
+.mind-radio{width:14px;height:14px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;}
+.mind-lt{flex:1;}
+.mind-list i{font-style:normal;font-size:11px;font-weight:800;color:var(--mc);opacity:.75;}
+.mind-list button.on{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 14%,transparent);color:var(--text);}
+.mind-list button.on .mind-radio{border-color:var(--mc);background:var(--mc);box-shadow:inset 0 0 0 2px var(--surface);}
+.mind-list button.on i{opacity:1;}
 .mind-streak{margin-top:10px;font-size:12px;line-height:1.4;padding:8px 10px;border-radius:8px;background:var(--yellow-dim);color:var(--yellow);}
 .mind-ft{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
 .mind-ft>div{border:1px solid var(--border);border-radius:8px;padding:8px 4px;text-align:center;}
@@ -3289,10 +3298,20 @@ function pmCheck(i,on){
   setDayStatus();
 }
 /* ── Mindset check (premarket card 1): sleep hours, a focus test and a money / ego check → trade or sit out ── */
-const MIND_ROWS=[['sleep','😴','Sleep'],['focus','🎯','Focus'],['mood','🧠','Mood']];
+const MIND_ROWS=[['sleep','😴','Sleep'],['focus','🎯','Focus'],['mood','💰','Money mood']];
 const MIND_COLS=['#f0575a','#f07a3c','#e8a93a','#a3c93a','#2db87d'];
-const MIND_MONEY=[['5','No, I\'m fine'],['3','It would help'],['1','Yes, I need it']];
-const MIND_EGO=[['5','Grounded'],['3','Confident'],['1','Untouchable']];
+// Money mood: one pick describes my financial situation and grades the section [id, grade, label, reason shown when it drags the call down]
+const MIND_MONEY=[
+  ['spare',5,'Bills are covered. I only trade money I can afford to lose',''],
+  ['steady',5,'Steady income. No pressure to make money today',''],
+  ['nice',4,'Comfortable, but a green day would be nice',''],
+  ['tight',3,'Money is a bit tight this month','money is tight'],
+  ['confident',3,'Coming off a winning run and feeling confident','confidence from a winning run'],
+  ['makeback',2,'Trying to make back recent losses','chasing back losses'],
+  ['behind',2,'Behind on bills, a win would really help','behind on bills'],
+  ['need',1,'I need a win today to pay for something','you need money from trading'],
+  ['cantlose',1,'Hot streak. I feel like I can\'t lose','ego is running high'],
+  ['rent',1,'Trading with money I can\'t afford to lose','trading money you can\'t afford to lose']];
 const MIND_HRS=[['4','≤4'],['5','5'],['6','6'],['7','7'],['8','8'],['9','9+']];
 function mindSleepGrade(h){h=parseFloat(h);if(!(h>0))return'';return h<5?'1':h<6?'2':h<7?'4':'5';}
 function pmWinStreak(key){
@@ -3302,22 +3321,19 @@ function pmWinStreak(key){
   return{n,sum};
 }
 function mindMoodGrade(p){
-  if(!p.money||!p.ego)return'';
-  let ego=+p.ego;if(pmWinStreak(selectedDay).n>=3)ego=Math.max(1,ego-1);
-  return String(Math.min(+p.money,ego));
+  const o=MIND_MONEY.find(x=>x[0]===p.moneyMood);return o?String(o[1]):'';
 }
 function pmMindReasons(p){
   const r=[];
   if(+p.sleep&&+p.sleep<=2)r.push(p.sleepHrs?(+p.sleepHrs<=4?'4h of sleep or less':`only ${+p.sleepHrs}h sleep`):'poor sleep');
   if(+p.focus&&+p.focus<=2)r.push('weak focus test');
-  if(p.money==='1')r.push('you need money from trading');else if(p.money==='3'&&+p.mood<=3)r.push('money pressure');
-  if(p.ego==='1')r.push('ego is running high');else if(p.ego&&pmWinStreak(selectedDay).n>=3&&+p.ego-1<=3)r.push('long winning run, so watch for overconfidence');
+  const mo=MIND_MONEY.find(x=>x[0]===p.moneyMood);if(mo&&mo[1]<=3&&mo[3])r.push(mo[3]);
   return r;
 }
 function pmMindCall(p){
   const v=MIND_ROWS.map(([f])=>+p[f]||0),sc=v.reduce((a,b)=>a+b,0);
   if(v.some(x=>!x)){
-    const todo=[!v[0]&&'log your sleep',!v[1]&&'take the focus test',!v[2]&&'answer the mood questions'].filter(Boolean);
+    const todo=[!v[0]&&'log your sleep',!v[1]&&'take the focus test',!v[2]&&'pick your money mood'].filter(Boolean);
     return{k:'wait',ic:'🤔',t:'Finish the check',d:`Still to do: ${todo.join(', ')}.`,sc};
   }
   const lo=Math.min(...v),why=pmMindReasons(p),w=why.length?`Why: ${why.join(', ')}. `:'';
@@ -3331,7 +3347,6 @@ function pmMindVerdictHTML(p){
     <div class="mind-call"><span class="mind-tag">${c.ic} ${c.t}</span><p>${c.d}</p></div>`;
 }
 function mindBadge(g){return g?`<span class="mind-badge" style="--mc:${MIND_COLS[g-1]}">${g}/5</span>`:'<span class="mind-badge none">–</span>';}
-function mindSeg(field,opts,p){return`<div class="pm-seg mind-seg">${opts.map(([v,l])=>`<button type="button" data-v="${v}" style="--mc:${MIND_COLS[v-1]}" class="${String(p[field])===v?'on':''}" onclick="pmMindPick('${field}','${v}',this)">${l}</button>`).join('')}</div>`;}
 function mindSleepNote(p){const h=parseFloat(p.sleepHrs);return h>0?(h<6?`<span style="color:var(--red)">Under 6 hours. Your reactions and patience suffer.</span>`:`<span style="color:var(--green)">Rested enough to trade.</span>`):'Under 6 hours is bad, 6 or more is good.';}
 function mindFocusBody(p){
   const t=p.focusTest;
@@ -3347,10 +3362,10 @@ function pmMindHTML(p){
       <div class="mind-note" id="pmMindSleepNote">${mindSleepNote(p)}</div></div>
     <div class="mind-box"><div class="mind-bh"><span class="mind-ic">🎯</span><b>Focus</b><span id="pmMindG-focus">${mindBadge(+p.focus)}</span></div>
       <div id="pmMindFocus">${mindFocusBody(p)}</div></div>
-    <div class="mind-box"><div class="mind-bh"><span class="mind-ic">🧠</span><b>Mood</b><span id="pmMindG-mood">${mindBadge(+p.mood)}</span></div>
-      <label class="mind-q">Do I need money from trading today?</label>${mindSeg('money',MIND_MONEY,p)}
-      <label class="mind-q">Ego check after my recent results</label>${mindSeg('ego',MIND_EGO,p)}
-      ${st.n>=3?`<div class="mind-streak">📈 ${st.n}-day winning run (${fmoney(st.sum)}). Winning runs breed overconfidence, so ego counts 1 point lower.</div>`:st.n?`<div class="mind-note" style="margin-top:8px">${st.n}-day winning run going into today.</div>`:''}
+    <div class="mind-box"><div class="mind-bh"><span class="mind-ic">💰</span><b>Money mood</b><span id="pmMindG-mood">${mindBadge(+p.mood)}</span></div>
+      <label class="mind-q">Which best describes my financial situation?</label>
+      <div class="mind-list" id="pmMoneyList">${MIND_MONEY.map(([id,g,l])=>`<button type="button" data-v="${id}" style="--mc:${MIND_COLS[g-1]}" class="${p.moneyMood===id?'on':''}" onclick="pmMoneyPick('${id}')"><span class="mind-radio"></span><span class="mind-lt">${l}</span><i>${g}</i></button>`).join('')}</div>
+      ${st.n>=3?`<div class="mind-streak">📈 You're on a ${st.n}-day winning run (${fmoney(st.sum)}). Be honest about ego when you pick.</div>`:''}
     </div>
   </div><div class="mind-verdict ${pmMindCall(p).k}" id="pmMindOut">${pmMindVerdictHTML(p)}</div></div>`;
 }
@@ -3363,7 +3378,10 @@ function pmMindSync(){
 }
 function pmMindSleep(v){const p=pmGet();p.sleepHrs=v;p.sleep=mindSleepGrade(v);p.updated=new Date().toISOString();saveDayData();
   document.querySelectorAll('#pmMindHrs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));pmMindSync();}
-function pmMindPick(f,v,btn){pmPick(f,v,btn);const p=pmGet();p.mood=mindMoodGrade(p);saveDayData();pmMindSync();}
+function pmMoneyPick(id){
+  const p=pmGet();p.moneyMood=p.moneyMood===id?'':id;p.mood=mindMoodGrade(p);p.updated=new Date().toISOString();saveDayData();setDayStatus();
+  document.querySelectorAll('#pmMoneyList button').forEach(b=>b.classList.toggle('on',b.dataset.v===p.moneyMood));pmMindSync();
+}
 
 /* Focus session: go / no-go test. 30 rounds, green = tap, red = hold. */
 let fts=null;
