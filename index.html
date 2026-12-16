@@ -692,6 +692,18 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .pm-rate span{font-size:13px;color:var(--text2);width:92px;}
 .pm-rate .pm-seg{flex:1;}
 .pm-rate .pm-seg button{min-width:0;height:32px;}
+.ctx-card{border-radius:12px;border:1px solid var(--border);padding:14px;height:100%;box-sizing:border-box;}
+.ctx-card.long{background:var(--green-dim);border-color:var(--green);--cc:var(--green);}
+.ctx-card.short{background:var(--red-dim);border-color:var(--red);--cc:var(--red);}
+.ctx-card.fade{background:var(--accent-soft);border-color:var(--accent);--cc:var(--accent);}
+.ctx-card.none{display:flex;align-items:center;gap:12px;--cc:var(--text3);border-style:dashed;}
+.ctx-top{display:flex;align-items:center;gap:12px;}
+.ctx-ic{width:42px;height:42px;border-radius:12px;background:var(--cc);color:#fff;font-size:20px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ctx-card.none .ctx-ic{background:var(--border);color:var(--text3);}
+.ctx-card small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);font-weight:700;}
+.ctx-card b{font-size:18px;font-weight:800;color:var(--cc);}.ctx-card.none b{font-size:14px;color:var(--text);}
+.ctx-card p{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--text2);}.ctx-card.none p{margin-top:2px;}
+.ctx-svg{display:block;width:100%;height:auto;max-height:130px;margin-top:10px;font-family:var(--font-d);}
 .pm-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;}
 .mind{display:flex;flex-direction:column;gap:14px;}
 .mind-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
@@ -2778,7 +2790,7 @@ function daySummaryHTML(key,dt){
   if(lines.length)secs.push(['Journal notes',`<ul class="ds-ul">${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`]);
   const RV={yes:'Yes',partly:'Partly',no:'No'};
   if(RV[p.review]||tx(p.reviewWhy))secs.push(['Did I follow my plan?',`<div class="ds-t">${RV[p.review]?`<span class="ds-rv ${p.review}">${RV[p.review]}</span>`:''}${esc(tx(p.reviewWhy))}</div>`]);
-  [['conditionWhy','Market condition'],['biasWhy','Bias'],['news','News & events'],['setup','Game plan'],['scenarios','Scenarios'],['levels','Level notes'],['stopRule','Stop rule']]
+  [['conditionWhy','Market context'],['biasWhy','Bias'],['news','News & events'],['setup','Game plan'],['scenarios','Scenarios'],['levels','Level notes'],['stopRule','Stop rule']]
     .forEach(([f,l])=>{if(tx(p[f]))secs.push([`Premarket · ${l}`,`<div class="ds-t">${esc(tx(p[f]))}</div>`]);});
   const tn=dt.filter(t=>tx(t.notes)||tx(t.quickNote));
   if(tn.length)secs.push(['Trade notes',tn.map(t=>`<div class="ds-t" style="margin-bottom:6px"><b>${ftime(t.date)} · ${esc(t.symbol)} ${t.direction}</b>${t.pnl!=null?` <span style="color:${t.pnl>=0?'var(--green)':'var(--red)'}">${fmoney(t.pnl)}</span>`:''}<br>${esc([tx(t.quickNote),tx(t.notes)].filter(Boolean).join('\n'))}</div>`).join('')]);
@@ -2820,7 +2832,7 @@ function djGet(key,create){if(!noteCharts[key]&&create)noteCharts[key]={};return
 function djOverviewHTML(key){
   const p=premarket[key]||{},r=pmRiskNums(p),m=v=>v?fmoney(v):'—';
   const go=`<a href="#" class="dj-link" onclick="event.preventDefault();setDayView('plan')">`;
-  const COND={balance:['Balanced','neu'],imbUp:['Imbalanced up','bull'],imbDown:['Imbalanced down','bear']},BIAS={bull:['Bullish','bull'],neutral:['Neutral','neu'],bear:['Bearish','bear']};
+  const COND={balance:['Balanced','neu'],imbUp:['Imbalanced up','bull'],imbDown:['Imbalanced down','bear']};
   const chip=(o,v)=>o[v]?`<span class="dj-chip ${o[v][1]}">${o[v][0]}</span>`:'<span class="dj-chip">Not set</span>';
   const row=(l,v,c)=>`<div class="dj-kv"><span>${l}</span><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
   return`<div class="pm-h">Today's plan</div>
@@ -2828,9 +2840,9 @@ function djOverviewHTML(key){
     <div class="dj-kvs">${row('Max loss',m(r.maxLoss),'var(--red)')}${row('Daily target',m(r.target),'var(--green)')}${row('Max losses',p.maxTrades||'—')}
       ${row('Risk / trade',m(r.perTrade))}${row('Stop',r.stop?`${r.stop} pts`:'—')}${row('Size',r.contracts!=null?`${r.contracts} ${p.riskSym||'ES'}`:'—')}</div>
     ${djScenHTML(p,r,key)}
-    <div class="dj-sub">Bias</div>
-    <div class="dj-bias"><div><span>Condition</span>${chip(COND,p.condition)}</div><div><span>Bias</span>${chip(BIAS,p.bias)}</div></div>
-    ${p.biasWhy||p.conditionWhy?`<div class="dj-why">${esc(p.biasWhy||p.conditionWhy)}</div>`:''}
+    <div class="dj-sub">Market context</div>
+    <div class="dj-bias"><div><span>Condition</span>${chip(COND,p.condition)}</div><div><span>Playbook</span>${CTX_PLAY[p.condition]?`<span class="dj-chip ${COND[p.condition][1]}">${CTX_PLAY[p.condition].ic} ${CTX_PLAY[p.condition].t}</span>`:'<span class="dj-chip">Not set</span>'}</div></div>
+    ${p.conditionWhy||p.biasWhy?`<div class="dj-why">${esc(p.conditionWhy||p.biasWhy)}</div>`:''}
     ${pmHasContent(p)?'':`<div class="pm-meter-note" style="margin-top:8px">No premarket plan yet. ${go}Fill it in →</a></div>`}
     ${p.stopRule?`<div class="dj-why" style="margin-top:6px"><b>Stop rule:</b> ${esc(p.stopRule)}</div>`:''}`;
 }
@@ -3295,7 +3307,7 @@ function pmLvlDel(id){const p=pmGet();p.lvls=pmLvlsOwn(p).filter(x=>x.id!==id);i
 
 /* ── Premarket plan view ── */
 function pmGet(){const k=selectedDay;if(!premarket[k])premarket[k]={};return premarket[k];}
-function pmSet(field,val){queueDaySave(()=>{const p=pmGet();p[field]=val;p.updated=new Date().toISOString();});}
+function pmSet(field,val){queueDaySave(()=>{const p=pmGet();p[field]=val;p.updated=new Date().toISOString();});if(field==='vah'||field==='val'||field==='poc')pmCtxRender();}
 function pmPick(field,val,btn){
   const p=pmGet();p[field]=p[field]===val?'':val;p.updated=new Date().toISOString();saveDayData();
   btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(p[field])));
@@ -3308,6 +3320,43 @@ function pmCheck(i,on){
   document.getElementById('pmProgTxt').textContent=`${p.checklist.length} of ${PM_CHECKLIST.length} done`;
   setDayStatus();
 }
+/* ── Market context (premarket card 2): condition → look for longs, shorts, or fade the range ── */
+const CTX_PLAY={
+  imbUp:{k:'long',ic:'▲',t:'Look for longs',d:'Price is out of balance to the upside. Buy pullbacks into VAH or value. Don\'t short strength.'},
+  imbDown:{k:'short',ic:'▼',t:'Look for shorts',d:'Price is out of balance to the downside. Sell rallies into VAL or value. Don\'t buy weakness.'},
+  balance:{k:'fade',ic:'⇅',t:'Fade the range',d:'Sell near VAH, buy near VAL, and target the POC. Stay flat in the middle of the range.'}};
+function ctxNum(v){const n=parseFloat(String(v||'').replace(/,/g,''));return n>0?n.toLocaleString('en-US',{maximumFractionDigits:2}):'';}
+function ctxSVG(k,p){
+  const vah=ctxNum(p.vah),val=ctxNum(p.val),poc=ctxNum(p.poc),lbl=(t,v,x,y,c,end)=>`<text x="${x}" y="${y}" fill="${c}" font-size="9" font-weight="700" stroke="var(--surface)" stroke-width="3" paint-order="stroke"${end?' text-anchor="end"':''}>${t}${v?' '+v:''}</text>`;
+  const dot=(x,y,c,t,dy)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="${c}"/><text x="${x}" y="${y+dy}" fill="${c}" font-size="8.5" font-weight="800" text-anchor="middle">${t}</text>`;
+  if(k==='fade')return`<svg viewBox="0 0 240 120" class="ctx-svg">
+    <rect x="8" y="26" width="224" height="66" rx="4" fill="var(--accent)" opacity=".07"/>
+    <line x1="8" y1="26" x2="232" y2="26" stroke="var(--red)" stroke-width="1.5"/><line x1="8" y1="92" x2="232" y2="92" stroke="var(--green)" stroke-width="1.5"/>
+    <line x1="8" y1="59" x2="232" y2="59" stroke="var(--text3)" stroke-dasharray="4 4"/>
+    ${lbl('VAH',vah,10,20,'var(--red)')}${lbl('VAL',val,10,106,'var(--green)')}${lbl('POC',poc,230,71,'var(--text3)',1)}
+    <polyline points="14,59 44,30 80,88 116,30 152,88 188,30 222,59" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/>
+    ${[44,116,188].map(x=>dot(x,30,'var(--red)','SELL',14)).join('')}
+    ${[80,152].map(x=>dot(x,88,'var(--green)','BUY',-8)).join('')}
+  </svg>`;
+  const up=k==='long',c=up?'var(--green)':'var(--red)',f=y=>up?y:120-y;
+  const pts=[[14,100],[52,74],[72,86],[112,52],[132,64],[172,30],[192,40],[226,10]].map(([x,y])=>`${x},${f(y)}`).join(' ');
+  const lvY=f(80);
+  return`<svg viewBox="0 0 240 120" class="ctx-svg">
+    <defs><marker id="ctxA${k}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker></defs>
+    <line x1="8" y1="${lvY}" x2="232" y2="${lvY}" stroke="var(--text3)" stroke-dasharray="4 4"/>
+    ${lbl(up?'VAH':'VAL',up?vah:val,150,up?lvY+13:lvY-5,'var(--text3)')}
+    <polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ctxA${k})"/>
+    ${[[72,86],[132,64],[192,40]].map(([x,y])=>dot(x,f(y),c,up?'BUY':'SELL',up?14:-8)).join('')}
+  </svg>`;
+}
+function pmCtxHTML(p){
+  const pl=CTX_PLAY[p.condition];
+  if(!pl)return`<div class="ctx-card none"><div class="ctx-ic">?</div><div><b>Pick a condition</b><p>Choose Balanced or Imbalanced to see today's playbook.</p></div></div>`;
+  return`<div class="ctx-card ${pl.k}"><div class="ctx-top"><div class="ctx-ic">${pl.ic}</div><div><small>Today's playbook</small><b>${pl.t}</b></div></div>
+    ${ctxSVG(pl.k,p)}<p>${pl.d}</p></div>`;
+}
+function pmCtxRender(){const el=document.getElementById('pmCtx');if(el)el.innerHTML=pmCtxHTML(pmGet());}
+
 /* ── Mindset check (premarket card 1): sleep hours, a focus test and a money / ego check → trade or sit out ── */
 const MIND_ROWS=[['sleep','😴','Sleep'],['focus','🎯','Focus'],['mood','💰','Money mood']];
 const MIND_COLS=['#f0575a','#f07a3c','#e8a93a','#a3c93a','#2db87d'];
@@ -3575,12 +3624,11 @@ function planViewHTML(key){
     ${mkBlockHTML('pm')}
     <div class="pm-grid">
       <div class="pm-card full">
-        <div class="pm-h"><span class="n">2</span>Market condition &amp; bias</div>
+        <div class="pm-h"><span class="n">2</span>Market context</div>
         <div class="pm-2col">
-          <div class="fg"><label>Condition</label>${seg('condition',[['balance','Balanced','neu'],['imbUp','Imbalanced up','bull'],['imbDown','Imbalanced down','bear']])}
-            <div style="margin-top:10px">${ta('conditionWhy','Why? e.g. Opened inside yesterday\'s value, rotating between VAH and VAL',2)}</div></div>
-          <div class="fg"><label>Bias</label>${seg('bias',[['bull','Bullish','bull'],['neutral','Neutral','neu'],['bear','Bearish','bear']])}
-            <div style="margin-top:10px">${ta('biasWhy','Why? e.g. Gapped up above yesterday\'s value area, holding overnight high',2)}</div></div>
+          <div class="fg"><label>Condition</label>${seg('condition',[['balance','Balanced','neu'],['imbUp','Imbalanced up','bull'],['imbDown','Imbalanced down','bear']]).replace(/onclick="pmPick\('condition','([^']+)',this\)"/g,`onclick="pmPick('condition','$1',this);pmCtxRender()"`)}
+            <div style="margin-top:10px">${ta('conditionWhy','Why? e.g. Opened inside yesterday\'s value, rotating between VAH and VAL',3)}</div></div>
+          <div class="ctx" id="pmCtx">${pmCtxHTML(p)}</div>
         </div>
       </div>
       <div class="pm-card">
