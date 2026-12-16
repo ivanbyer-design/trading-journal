@@ -693,6 +693,30 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .pm-rate .pm-seg{flex:1;}
 .pm-rate .pm-seg button{min-width:0;height:32px;}
 .pm-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;}
+.mind{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:stretch;}
+.mind-rows{display:flex;flex-direction:column;gap:10px;}
+.mind-row{display:flex;align-items:center;gap:14px;}
+.mind-lbl{display:flex;align-items:center;gap:10px;width:190px;flex-shrink:0;}
+.mind-ic{width:36px;height:36px;border-radius:10px;background:var(--accent-soft);display:inline-flex;align-items:center;justify-content:center;font-size:18px;}
+.mind-lbl b{display:block;font-size:13px;color:var(--text);}.mind-lbl small{font-size:11px;color:var(--text3);}
+.mind-opts{flex:1;display:flex;gap:6px;}
+.mind-opts button{flex:1;height:48px;border-radius:10px;border:1px solid var(--border2);background:var(--surface);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:transform .12s,background .12s;}
+.mind-opts button span{font-size:19px;filter:grayscale(1);opacity:.55;transition:filter .12s,opacity .12s;}
+.mind-opts button i{font-style:normal;font-size:10px;font-weight:700;color:var(--text3);}
+.mind-opts button:hover{transform:translateY(-1px);}.mind-opts button:hover span{filter:none;opacity:1;}
+.mind-opts button.on{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 16%,transparent);}
+.mind-opts button.on span{filter:none;opacity:1;}.mind-opts button.on i{color:var(--mc);}
+.mind-verdict{border-radius:12px;padding:16px;display:flex;align-items:center;gap:16px;border:1px solid var(--border);background:var(--surface2,var(--surface));}
+.mind-verdict.go{background:var(--green-dim);border-color:var(--green);}
+.mind-verdict.light{background:var(--yellow-dim);border-color:var(--yellow);}
+.mind-verdict.out{background:var(--red-dim);border-color:var(--red);}
+.mind-gauge{width:86px;height:86px;flex-shrink:0;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--border) 0);display:flex;align-items:center;justify-content:center;}
+.mind-gauge>div{width:68px;height:68px;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;}
+.mind-gauge b{font-size:22px;font-weight:800;color:var(--text);}.mind-gauge small{font-size:10px;color:var(--text3);margin-top:2px;}
+.mind-tag{font-size:16px;font-weight:800;color:var(--text);}
+.mind-verdict.go .mind-tag{color:var(--green);}.mind-verdict.light .mind-tag{color:var(--yellow);}.mind-verdict.out .mind-tag{color:var(--red);}
+.mind-call p{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--text2);}
+@media(max-width:820px){.mind{grid-template-columns:1fr;}.mind-lbl{width:130px;}.mind-lbl small{display:none;}}
 .pm-3col{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px;}
 .pm-3col .pm-rate span{width:auto;min-width:42px;}
 .lv-list{display:flex;flex-direction:column;gap:6px;}
@@ -3244,12 +3268,31 @@ function pmCheck(i,on){
   document.getElementById('pmProgTxt').textContent=`${p.checklist.length} of ${PM_CHECKLIST.length} done`;
   setDayStatus();
 }
-function pmCopyLast(){
-  const prev=Object.keys(premarket).filter(k=>k<selectedDay&&pmHasContent(premarket[k])).sort().pop();
-  if(!prev){toast('No earlier plan to copy','error');return;}
-  const src=premarket[prev];
-  premarket[selectedDay]={...JSON.parse(JSON.stringify(src)),checklist:[],review:'',updated:new Date().toISOString()};delete premarket[selectedDay].charts;
-  saveDayData();renderDayModal();toast(`Copied plan from ${fdate(prev+'T12:00:00')}`,'success');
+/* ── Mindset check (premarket card 1): rate sleep / focus / mood, get a trade-or-sit-out call ── */
+const MIND_ROWS=[['sleep','😴','Sleep','How rested am I?'],['focus','🎯','Focus','Can I stay on my plan?'],['mood','🧠','Mood','Calm, or tilted / FOMO?']];
+const MIND_FACES=['😫','😕','😐','🙂','😄'];
+const MIND_COLS=['#f0575a','#f07a3c','#e8a93a','#a3c93a','#2db87d'];
+function pmMindCall(p){
+  const v=MIND_ROWS.map(([f])=>+p[f]||0);
+  if(v.some(x=>!x))return{k:'wait',ic:'🤔',t:'Rate all three',d:`${v.filter(Boolean).length} of 3 rated. Rate sleep, focus and mood to get today's call.`,sc:v.reduce((a,b)=>a+b,0)};
+  const sc=v.reduce((a,b)=>a+b,0),lo=Math.min(...v),low=MIND_ROWS[v.indexOf(lo)][2].toLowerCase();
+  if(lo===1||sc<=7)return{k:'out',ic:'🛑',t:'Sit out today',d:lo===1?`Your ${low} is at 1. Days like this are where the big losses come from. Protect your account: no trades, review and backtest instead.`:'You are running low across the board. Skip live trading today, and come back fresh tomorrow.',sc};
+  if(lo===2||sc<=11)return{k:'light',ic:'⚠️',t:'Trade light',d:`You're not at your best${lo===2?` (${low} is low)`:''}. A+ setups only, half size, and stop after the first loss.`,sc};
+  return{k:'go',ic:'✅',t:'Green light. Trade your plan',d:'You are rested, focused and calm. Follow your plan and your risk rules.',sc};
+}
+function pmMindVerdictHTML(p){
+  const c=pmMindCall(p),pct=c.sc/15*100,col={go:'var(--green)',light:'var(--yellow)',out:'var(--red)',wait:'var(--text3)'}[c.k];
+  return`<div class="mind-gauge" style="--p:${pct};--c:${col}"><div><b>${c.sc}</b><small>/ 15</small></div></div>
+    <div class="mind-call"><span class="mind-tag">${c.ic} ${c.t}</span><p>${c.d}</p></div>`;
+}
+function pmMindHTML(p){
+  const rows=MIND_ROWS.map(([f,ic,l,h])=>`<div class="mind-row"><div class="mind-lbl"><span class="mind-ic">${ic}</span><div><b>${l}</b><small>${h}</small></div></div>
+    <div class="mind-opts">${MIND_FACES.map((fc,i)=>`<button type="button" data-v="${i+1}" style="--mc:${MIND_COLS[i]}" class="${String(p[f])===String(i+1)?'on':''}" onclick="pmMindPick('${f}','${i+1}',this)"><span>${fc}</span><i>${i+1}</i></button>`).join('')}</div></div>`).join('');
+  return`<div class="mind"><div class="mind-rows">${rows}</div><div class="mind-verdict ${pmMindCall(p).k}" id="pmMindOut">${pmMindVerdictHTML(p)}</div></div>`;
+}
+function pmMindPick(f,v,btn){
+  pmPick(f,v,btn);const p=pmGet(),el=document.getElementById('pmMindOut');
+  if(el){el.className='mind-verdict '+pmMindCall(p).k;el.innerHTML=pmMindVerdictHTML(p);}
 }
 /* ── Risk calculator (premarket card 6) ── */
 const PT_VAL={ES:50,NQ:20,MES:5,MNQ:2,YM:5,MYM:.5,RTY:50,M2K:5,CL:1000,MCL:100,GC:100,MGC:10};
@@ -3328,20 +3371,13 @@ function planViewHTML(key){
   const inp=(field,ph,type='text')=>`<input type="${type}" value="${esc(p[field]??'')}" placeholder="${ph}" oninput="pmSet('${field}',this.value)">`;
   const ta=(field,ph,rows=3)=>`<textarea rows="${rows}" placeholder="${ph}" oninput="pmSet('${field}',this.value)">${esc(p[field]||'')}</textarea>`;
   const done=(p.checklist||[]).length;
-  const rate=['1','2','3','4','5'].map(v=>[v,v]);
   return`<div class="pm">
-    <div class="pm-title">Premarket plan</div>
-    <div class="pm-sub">Map out the session before the open. Saves automatically.
-      <button class="btn" style="font-size:12px" onclick="pmCopyLast()">⧉ Copy last plan</button></div>
+    <div class="pm-title" style="margin-bottom:16px">Premarket plan</div>
     ${mkBlockHTML('pm')}
     <div class="pm-grid">
       <div class="pm-card full">
         <div class="pm-h"><span class="n">1</span>Mindset check</div>
-        <div class="pm-3col">
-          <div class="pm-rate" style="margin-top:0"><span>Sleep</span>${seg('sleep',rate)}</div>
-          <div class="pm-rate" style="margin-top:0"><span>Focus</span>${seg('focus',rate)}</div>
-          <div class="pm-rate" style="margin-top:0"><span>Mood</span>${seg('mood',rate)}</div>
-        </div>
+        ${pmMindHTML(p)}
       </div>
       <div class="pm-card full">
         <div class="pm-h"><span class="n">2</span>Market condition &amp; bias</div>
