@@ -733,18 +733,29 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .mind-verdict.go .mind-tag{color:var(--green);}.mind-verdict.light .mind-tag{color:var(--yellow);}.mind-verdict.out .mind-tag{color:var(--red);}
 .mind-call p{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--text2);}
 .ft-ov{z-index:1200;}
-.ft-card{position:relative;width:100%;max-width:440px;background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:22px;}
+.ft-card{position:relative;width:100%;max-width:480px;background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:22px;}
 .ft-x{position:absolute;top:12px;right:12px;background:none;border:none;color:var(--text3);font-size:16px;cursor:pointer;}
 .ft-title{font-size:20px;font-weight:800;color:var(--text);margin-bottom:12px;}
-.ft-steps{display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--text2);}
-.ft-steps>div{display:flex;align-items:center;gap:10px;}
-.ft-dot{width:18px;height:18px;border-radius:50%;display:inline-block;}.ft-dot.go{background:var(--green);}.ft-dot.no{background:var(--red);}
 .ft-p{font-size:13px;color:var(--text2);line-height:1.5;margin:14px 0;}
-.ft-prog{height:4px;border-radius:4px;background:var(--border);overflow:hidden;margin:4px 30px 14px 0;}.ft-prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s;}
-.ft-stage{height:240px;border-radius:12px;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;touch-action:manipulation;transition:background .1s;}
-.ft-stage.good{background:var(--green-dim);}.ft-stage.bad{background:var(--red-dim);}
-.ft-fix{font-size:34px;color:var(--text3);font-weight:300;}
-.ft-circle{width:110px;height:110px;border-radius:50%;}.ft-circle.go{background:var(--green);box-shadow:0 0 40px var(--green-dim);}.ft-circle.no{background:var(--red);box-shadow:0 0 40px var(--red-dim);}
+.ft-prog{height:4px;border-radius:4px;background:var(--border);overflow:hidden;margin:8px 0 14px;}.ft-prog i{display:block;height:100%;background:var(--accent);transition:width .2s;}
+.fq-sets{display:flex;flex-direction:column;gap:8px;}
+.fq-sets>div{display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
+.fq-sets>div>span{font-size:22px;}.fq-sets b{display:block;font-size:13px;color:var(--text);}.fq-sets small{font-size:12px;color:var(--text3);}
+.fq-top{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--text2);padding-right:26px;}
+.fq-intro{text-align:center;padding:30px 0;display:flex;flex-direction:column;gap:4px;}
+.fq-big{font-size:46px;}.fq-intro small{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;}.fq-intro b{font-size:20px;color:var(--text);}.fq-intro span{font-size:13px;color:var(--text2);}
+.fq-timer{height:6px;border-radius:6px;background:var(--border);overflow:hidden;margin-bottom:16px;}.fq-timer i{display:block;height:100%;width:100%;background:var(--yellow);}
+.fq-q{font-size:15px;line-height:1.5;color:var(--text);margin-bottom:14px;}
+.fq-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;letter-spacing:2px;margin-top:10px;padding:10px;border-radius:8px;background:var(--accent-soft);text-align:center;}
+.fq-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.fq-opts button{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;font-weight:600;cursor:pointer;text-align:left;}
+.fq-opts button:hover:not(:disabled){border-color:var(--accent);}
+.fq-opts button i{font-style:normal;font-family:var(--font-d);width:20px;height:20px;border-radius:5px;background:var(--accent-soft);color:var(--accent);font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.fq-opts button.ok{border-color:var(--green);background:var(--green-dim);}.fq-opts button.bad{border-color:var(--red);background:var(--red-dim);}
+.fq-late{margin-top:6px;font-size:13px;font-weight:700;color:var(--red);}
+.fq-mem{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.fq-mem div{padding:16px;border-radius:10px;background:var(--accent-soft);text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;font-weight:700;color:var(--text);}
+.fq-count{text-align:center;margin-top:14px;font-size:13px;font-weight:700;color:var(--yellow);}
 @media(max-width:900px){.mind-cols{grid-template-columns:1fr;}}
 .pm-3col{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px;}
 .pm-3col .pm-rate span{width:auto;min-width:42px;}
@@ -3345,7 +3356,7 @@ function mindBadge(g){return g?`<span class="mind-badge" style="--mc:${MIND_COLS
 function mindSleepNote(p){const h=parseFloat(p.sleepHrs);return h>0?(h<6?`<span style="color:var(--red)">Under 6 hours. Your reactions and patience suffer.</span>`:`<span style="color:var(--green)">Rested enough to trade.</span>`):'Under 6 hours is bad, 6 or more is good.';}
 function mindFocusBody(p){
   const t=p.focusTest;
-  const res=t?`<div class="mind-ft"><div><b>${t.rt||'–'}<small>ms</small></b><span>Reaction</span></div><div><b>${t.miss}</b><span>Missed</span></div><div><b>${t.fa}</b><span>Wrong taps</span></div></div>`:'<div class="mind-note">40-second test: tap only on green, hold back on red. It grades your attention and impulse control.</div>';
+  const res=t?(t.sets?`${mindFtStats(t)}<div class="mind-note">${t.score} of 9 right · ${t.secs}s per question</div>`:'<div class="mind-note">Graded with the old reaction test. Retake to use the question sets.</div>'):'<div class="mind-note">3 sets of questions: quick trading math, attention to detail and memory. About 3 minutes.</div>';
   return`${res}<button type="button" class="btn${t?'':' primary'}" style="width:100%;margin-top:10px" onclick="focusTestOpen()">${t?'↻ Retake focus test':'▶ Start focus session'}</button>`;
 }
 function pmMindHTML(p){
@@ -3379,74 +3390,110 @@ function pmMoneyPick(id){
   document.querySelectorAll('#pmMoneyList button').forEach(b=>b.classList.toggle('on',b.dataset.v===p.moneyMood));pmMindSync();
 }
 
-/* Focus session: go / no-go test. 30 rounds, green = tap, red = hold. */
+/* Focus session: 3 sets of 3 questions (quick math, attention to detail, memory). Random each time, 20 s per question. */
 let fts=null;
+const FQ_SETS=[['🧮','Quick math','Trading math in your head','Math'],['🔍','Attention to detail','Read every digit carefully','Detail'],['🧠','Memory','Remember the levels you are shown','Memory']];
+const FQ_TIME=20,FQ_MEM_SECS=6;
+function fqR(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function fqPick(a){return a[Math.floor(Math.random()*a.length)];}
+function fqShuf(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fqPx(){return fqR(19000,22000)+fqPick([0,.25,.5,.75]);}
+function fqF(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fqQ(text,ans,wrong,extra){const opts=fqShuf([ans,...[...new Set(wrong.filter(w=>w!==ans))].slice(0,3)]);return{text,opts,ans,...extra};}
+function fqSwap(px){ // same price with two neighbouring digits swapped
+  const s=fqF(px),dot=s.indexOf('.'),d=[...s].map((c,i)=>i+1<dot&&/\d/.test(c)&&/\d/.test(s[i+1])&&c!==s[i+1]?i:-1).filter(i=>i>=0);
+  if(!d.length)return fqF(px+10);const i=fqPick(d);return s.slice(0,i)+s[i+1]+s[i]+s.slice(i+2);
+}
+function fqMath(){
+  const qs=[],stop=fqR(6,30)+fqPick([0,.25,.5,.75]),e=fqPx(),long=Math.random()<.5,sp=long?e-stop:e+stop;
+  qs.push(fqQ(`${long?'Long':'Short'} at <b>${fqF(e)}</b>, stop at <b>${fqF(sp)}</b>. How many points are you risking?`,String(stop),[stop+1,stop-1,stop+.5,stop-.5,stop+2].map(String)));
+  const r=fqR(4,15),k=fqPick([1.5,2,2.5,3]),t=r*k;
+  qs.push(fqQ(`Stop is <b>${r} pts</b>, target is <b>${t} pts</b>. What is the risk to reward?`,`1 : ${k}`,[1.5,2,2.5,3,4].filter(x=>x!==k).map(x=>`1 : ${x}`)));
+  const [sym,pv]=fqPick([['MNQ',2],['MES',5],['NQ',20],['ES',50]]),n=fqR(1,5),d=fqR(5,25),usd=n*pv*d;
+  qs.push(fqQ(`<b>${n} ${sym}</b> contract${n>1?'s':''} ($${pv} a point), stop <b>${d} pts</b> away. What is your dollar risk?`,`$${usd}`,[usd+n*pv,usd-n*pv,usd*2,n*pv*(d+5),usd/2].filter(x=>x>0&&x%1===0).map(x=>`$${x}`)));
+  return qs;
+}
+function fqDetail(){
+  const qs=[];
+  const base=fqPx(),hi=[base,base+fqPick([.25,.5]),+fqSwap(base).replace(/,/g,''),base-fqPick([.25,.75,1])].map(fqF);
+  const uniq=[...new Set(hi)];const best=uniq.reduce((a,b)=>+b.replace(/,/g,'')>+a.replace(/,/g,'')?b:a);
+  qs.push(fqQ('Which price is the <b>highest</b>?',best,uniq.concat([fqF(base-2),fqF(base-3)])));
+  const dig=fqR(1,9),row=Array.from({length:16},()=>fqR(0,9));const cnt=row.filter(x=>x===dig).length;
+  qs.push(fqQ(`How many times does the digit <b>${dig}</b> appear?<div class="fq-code">${row.join(' ')}</div>`,String(cnt),[cnt+1,cnt-1,cnt+2,cnt-2,cnt+3,cnt+4].filter(x=>x>=0).map(String)));
+  const px=fqPx(),odd=fqSwap(px);
+  const pos=fqR(0,3),list=[0,1,2,3].map(i=>i===pos?odd:fqF(px));
+  qs.push({text:`Three of these prices are the same. <b>Which one is different?</b>`,opts:list.map((v,i)=>`${'ABCD'[i]}: ${v}`),ans:`${'ABCD'[pos]}: ${odd}`});
+  return qs;
+}
+function fqMemory(){
+  return [0,1,2].map(i=>{
+    const lv=fqShuf([fqPx(),fqPx(),fqPx(),fqPx()]).map(fqF),not=i===1;
+    const fakes=lv.map(fqSwap);
+    if(not){const f=fqPick(fakes);return{show:lv,text:'Which level was <b>NOT</b> on the list?',opts:fqShuf([...fqShuf(lv).slice(0,3),f]),ans:f};}
+    const a=fqPick(lv);return{show:lv,text:'Which level <b>was</b> on the list?',opts:fqShuf([a,...fqShuf(fakes).slice(0,3)]),ans:a};
+  });
+}
 function focusTestOpen(){
   let o=document.getElementById('ftOverlay');
-  if(!o){o=document.createElement('div');o.id='ftOverlay';o.className='overlay fts-ov';document.body.appendChild(o);}
-  o.innerHTML=`<div class="fts-card"><button class="fts-x" onclick="focusTestClose()">✕</button>
-    <div class="fts-title">🎯 Focus session</div>
-    <div class="fts-steps"><div><span class="fts-dot go"></span><b>Green</b>: tap or press Space, fast</div><div><span class="fts-dot no"></span><b>Red</b>: don't tap</div></div>
-    <p class="fts-p">30 rounds, about 40 seconds. Speed matters, but tapping on red counts double: it's the same impulse that makes you chase trades.</p>
+  if(!o){o=document.createElement('div');o.id='ftOverlay';o.className='overlay ft-ov';document.body.appendChild(o);}
+  o.innerHTML=`<div class="ft-card"><button class="ft-x" onclick="focusTestClose()">✕</button>
+    <div class="ft-title">🎯 Focus session</div>
+    <div class="fq-sets">${FQ_SETS.map(([ic,t,d],i)=>`<div><span>${ic}</span><div><b>Set ${i+1}: ${t}</b><small>${d}</small></div></div>`).join('')}</div>
+    <p class="ft-p">3 sets of 3 questions. You get ${FQ_TIME} seconds for each one, and a slow answer counts as wrong. Pick with a tap or keys 1 to 4. Takes about 3 minutes.</p>
     <button class="btn primary" style="width:100%;height:44px" onclick="focusTestStart()">Start</button></div>`;
   o.classList.add('open');
 }
-function focusTestClose(){if(fts){clearTimeout(fts.timer);fts=null;}document.removeEventListener('keydown',focusTestKey);const o=document.getElementById('ftOverlay');if(o)o.classList.remove('open');}
-function focusTestKey(e){if(e.key==='Escape'){focusTestClose();return;}if(e.code==='Space'){e.preventDefault();focusTestTap();}}
+function focusTestClose(){if(fts){clearTimeout(fts.timer);clearInterval(fts.tick);fts=null;}document.removeEventListener('keydown',focusTestKey);const o=document.getElementById('ftOverlay');if(o)o.classList.remove('open');}
+function focusTestKey(e){
+  if(e.key==='Escape'){focusTestClose();return;}
+  if(fts&&fts.live&&/^[1-4]$/.test(e.key)){const b=document.querySelectorAll('#fqOpts button')[+e.key-1];if(b)b.click();}
+}
 function focusTestStart(){
-  const seq=[...Array(21).fill(1),...Array(9).fill(0)];
-  for(let i=seq.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[seq[i],seq[j]]=[seq[j],seq[i]];}
-  if(!seq[0]){const g=seq.indexOf(1);[seq[0],seq[g]]=[seq[g],seq[0]];}
-  fts={seq,i:-1,live:false,shown:0,rts:[],miss:0,fa:0,early:0,timer:null};
-  const o=document.getElementById('ftOverlay');
-  o.innerHTML=`<div class="fts-card"><button class="fts-x" onclick="focusTestClose()">✕</button>
-    <div class="fts-prog"><i id="ftProg"></i></div>
-    <div class="fts-stage" id="ftStage" onpointerdown="event.preventDefault();focusTestTap()"><div class="fts-fix">+</div></div>
-    <div class="fts-p" style="text-align:center">Tap the box or press Space on <b style="color:var(--green)">green</b></div></div>`;
+  fts={sets:[fqMath(),fqDetail(),fqMemory()],s:0,q:-1,right:[0,0,0],secs:0,live:false,timer:null,tick:null};
   document.addEventListener('keydown',focusTestKey);
-  fts.timer=setTimeout(focusTestNext,1200);
+  focusTestSetIntro();
+}
+function fqCard(inner){document.getElementById('ftOverlay').innerHTML=`<div class="ft-card"><button class="ft-x" onclick="focusTestClose()">✕</button>${inner}</div>`;}
+function fqHead(){const n=fts.s*3+Math.max(fts.q,0);return`<div class="fq-top"><span>${FQ_SETS[fts.s][0]} Set ${fts.s+1} of 3 · ${FQ_SETS[fts.s][1]}</span><span>${Math.max(fts.q,0)+1} / 3</span></div><div class="ft-prog"><i style="width:${n/9*100}%"></i></div>`;}
+function focusTestSetIntro(){
+  const [ic,t,d]=FQ_SETS[fts.s];fts.q=-1;
+  fqCard(`<div class="fq-intro"><div class="fq-big">${ic}</div><small>Set ${fts.s+1} of 3</small><b>${t}</b><span>${d}</span></div>`);
+  fts.timer=setTimeout(focusTestNext,1500);
 }
 function focusTestNext(){
-  if(!fts)return;fts.i++;
-  const pr=document.getElementById('ftProg');if(pr)pr.style.width=(fts.i/fts.seq.length*100)+'%';
-  if(fts.i>=fts.seq.length)return focusTestEnd();
-  const go=fts.seq[fts.i],st=document.getElementById('ftStage');
-  st.innerHTML=`<div class="fts-circle ${go?'go':'no'}"></div>`;fts.live=true;fts.shown=performance.now();
-  fts.timer=setTimeout(()=>{if(!fts)return;if(fts.live&&go)fts.miss++;focusTestGap();},800);
+  if(!fts)return;fts.q++;
+  if(fts.q>=3){fts.s++;if(fts.s>=3)return focusTestEnd();return focusTestSetIntro();}
+  const q=fts.sets[fts.s][fts.q];
+  if(q.show&&!q.seen){q.seen=true;let left=FQ_MEM_SECS;
+    const draw=()=>fqCard(`${fqHead()}<div class="fq-q">Memorize these levels</div><div class="fq-mem">${q.show.map(v=>`<div>${v}</div>`).join('')}</div><div class="fq-count">Hidden in ${left}s</div>`);
+    draw();fts.tick=setInterval(()=>{left--;if(left>0)draw();else{clearInterval(fts.tick);fts.q--;focusTestNext();}},1000);return;}
+  fqCard(`${fqHead()}<div class="fq-timer"><i id="fqTime"></i></div><div class="fq-q">${q.text}</div>
+    <div class="fq-opts" id="fqOpts">${q.opts.map((o,i)=>`<button type="button" onclick="focusTestAnswer(${i},this)"><i>${i+1}</i>${o}</button>`).join('')}</div>`);
+  fts.live=true;fts.shown=Date.now();
+  requestAnimationFrame(()=>{const t=document.getElementById('fqTime');if(t){t.style.transition=`width ${FQ_TIME}s linear`;t.style.width='0%';}});
+  fts.timer=setTimeout(()=>focusTestAnswer(-1,null),FQ_TIME*1000);
 }
-function focusTestGap(){
-  if(!fts)return;fts.live=false;
-  const st=document.getElementById('ftStage');if(st)st.innerHTML='<div class="fts-fix">+</div>';
-  fts.timer=setTimeout(focusTestNext,450+Math.random()*650);
+function focusTestAnswer(i,btn){
+  if(!fts||!fts.live)return;fts.live=false;clearTimeout(fts.timer);
+  const q=fts.sets[fts.s][fts.q],ok=i>=0&&q.opts[i]===q.ans;
+  fts.secs+=Math.min(FQ_TIME,(Date.now()-fts.shown)/1000);if(ok)fts.right[fts.s]++;
+  document.querySelectorAll('#fqOpts button').forEach((b,j)=>{if(q.opts[j]===q.ans)b.classList.add('ok');else if(j===i)b.classList.add('bad');b.disabled=true;});
+  if(i<0){const t=document.querySelector('.fq-q');if(t)t.insertAdjacentHTML('beforeend','<div class="fq-late">⏱ Out of time</div>');}
+  fts.timer=setTimeout(focusTestNext,ok?650:1300);
 }
-function focusTestTap(){
-  if(!fts)return;const st=document.getElementById('ftStage');
-  if(!fts.live){fts.early++;st?.classList.add('bad');setTimeout(()=>st?.classList.remove('bad'),150);return;}
-  fts.live=false;clearTimeout(fts.timer);
-  if(fts.seq[fts.i]){fts.rts.push(performance.now()-fts.shown);st?.classList.add('good');}else{fts.fa++;st?.classList.add('bad');}
-  setTimeout(()=>st?.classList.remove('good','bad'),150);
-  focusTestGap();
-}
-function focusTestGrade(r){
-  if(!r.rt)return 1;
-  const err=r.miss+2*r.fa+r.early;
-  const ge=err<=1?5:err<=2?4:err<=4?3:err<=7?2:1;
-  const gr=r.rt<=450?5:r.rt<=530?4:r.rt<=620?3:r.rt<=750?2:1;
-  return Math.min(ge,gr+1,5);
-}
+function focusTestGrade(n){return n>=9?5:n>=8?4:n>=6?3:n>=4?2:1;}
 function focusTestEnd(){
   document.removeEventListener('keydown',focusTestKey);
-  const rt=fts.rts.length?Math.round(fts.rts.reduce((a,b)=>a+b,0)/fts.rts.length):0;
-  const r={rt,miss:fts.miss,fa:fts.fa+fts.early,at:new Date().toISOString()};r.grade=focusTestGrade({...r,fa:fts.fa,early:fts.early});
+  const n=fts.right.reduce((a,b)=>a+b,0),r={score:n,total:9,sets:[...fts.right],secs:Math.round(fts.secs/9*10)/10,at:new Date().toISOString()};r.grade=focusTestGrade(n);
   fts=null;
   const p=pmGet();p.focusTest=r;p.focus=String(r.grade);p.updated=r.at;saveDayData();setDayStatus();pmMindSync();
   const msg=['Your focus is scattered today.','Your focus is below par today.','Your focus is OK, not sharp.','Your focus is good.','Your focus is sharp.'][r.grade-1];
-  document.getElementById('ftOverlay').innerHTML=`<div class="fts-card"><button class="fts-x" onclick="focusTestClose()">✕</button>
-    <div class="fts-title">Focus: <span style="color:${MIND_COLS[r.grade-1]}">${r.grade}/5</span></div>
-    <p class="fts-p" style="margin-top:0">${msg}</p>
-    <div class="mind-fts"><div><b>${rt||'–'}<small>ms</small></b><span>Avg reaction</span></div><div><b>${r.miss}</b><span>Missed greens</span></div><div><b>${r.fa}</b><span>Wrong taps</span></div></div>
-    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1" onclick="focusTestStart()">↻ Retake</button><button class="btn primary" style="flex:1" onclick="focusTestClose()">Done</button></div></div>`;
+  fqCard(`<div class="ft-title">Focus: <span style="color:${MIND_COLS[r.grade-1]}">${r.grade}/5</span></div>
+    <p class="ft-p" style="margin-top:0">${n} of 9 right. ${msg}</p>${mindFtStats(r)}
+    <div class="ft-p" style="margin:10px 0 0">Average ${r.secs}s per question.</div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1" onclick="focusTestStart()">↻ Retake</button><button class="btn primary" style="flex:1" onclick="focusTestClose()">Done</button></div>`);
 }
+function mindFtStats(t){return`<div class="mind-ft">${FQ_SETS.map(([ic,,,sh],i)=>`<div><b>${t.sets[i]}<small>/3</small></b><span>${ic} ${sh}</span></div>`).join('')}</div>`;}
 /* ── Risk calculator (premarket card 6) ── */
 const PT_VAL={ES:50,NQ:20,MES:5,MNQ:2,YM:5,MYM:.5,RTY:50,M2K:5,CL:1000,MCL:100,GC:100,MGC:10};
 const RISK_PCTS=['1',...Array.from({length:20},(_,i)=>String((i+1)*5))]; // 1%, 5%, 10% … 100%
