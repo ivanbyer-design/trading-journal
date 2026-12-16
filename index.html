@@ -3373,12 +3373,12 @@ function planViewHTML(key){
   const done=(p.checklist||[]).length;
   return`<div class="pm">
     <div class="pm-title" style="margin-bottom:16px">Premarket plan</div>
+    <div class="pm-card" style="margin-bottom:16px">
+      <div class="pm-h"><span class="n">1</span>Mindset check</div>
+      ${pmMindHTML(p)}
+    </div>
     ${mkBlockHTML('pm')}
     <div class="pm-grid">
-      <div class="pm-card full">
-        <div class="pm-h"><span class="n">1</span>Mindset check</div>
-        ${pmMindHTML(p)}
-      </div>
       <div class="pm-card full">
         <div class="pm-h"><span class="n">2</span>Market condition &amp; bias</div>
         <div class="pm-2col">
