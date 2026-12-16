@@ -3302,16 +3302,11 @@ const MIND_ROWS=[['sleep','😴','Sleep'],['focus','🎯','Focus'],['mood','💰
 const MIND_COLS=['#f0575a','#f07a3c','#e8a93a','#a3c93a','#2db87d'];
 // Money mood: one pick describes my financial situation and grades the section [id, grade, label, reason shown when it drags the call down]
 const MIND_MONEY=[
-  ['spare',5,'Bills are covered. I only trade money I can afford to lose',''],
-  ['steady',5,'Steady income. No pressure to make money today',''],
-  ['nice',4,'Comfortable, but a green day would be nice',''],
-  ['tight',3,'Money is a bit tight this month','money is tight'],
-  ['confident',3,'Coming off a winning run and feeling confident','confidence from a winning run'],
-  ['makeback',2,'Trying to make back recent losses','chasing back losses'],
-  ['behind',2,'Behind on bills, a win would really help','behind on bills'],
-  ['need',1,'I need a win today to pay for something','you need money from trading'],
-  ['cantlose',1,'Hot streak. I feel like I can\'t lose','ego is running high'],
-  ['rent',1,'Trading with money I can\'t afford to lose','trading money you can\'t afford to lose']];
+  ['calm',5,'No pressure. My bills are covered and today\'s P&L doesn\'t change my life',''],
+  ['pressure',2,'Some pressure. I want to make back losses, or I really want a green day','money pressure (chasing a green day or recent losses)'],
+  ['danger',1,'I need this money today, or I\'m on a streak and feel like I can\'t lose','you need the money or ego is running high']];
+// Picks saved under the older 10-option list
+const MIND_MONEY_OLD={spare:'calm',steady:'calm',nice:'calm',tight:'pressure',confident:'pressure',makeback:'pressure',behind:'pressure',need:'danger',cantlose:'danger',rent:'danger'};
 const MIND_HRS=[['4','≤4'],['5','5'],['6','6'],['7','7'],['8','8'],['9','9+']];
 function mindSleepGrade(h){h=parseFloat(h);if(!(h>0))return'';return h<5?'1':h<6?'2':h<7?'4':'5';}
 function pmWinStreak(key){
@@ -3354,6 +3349,7 @@ function mindFocusBody(p){
   return`${res}<button type="button" class="btn${t?'':' primary'}" style="width:100%;margin-top:10px" onclick="focusTestOpen()">${t?'↻ Retake focus test':'▶ Start focus session'}</button>`;
 }
 function pmMindHTML(p){
+  if(MIND_MONEY_OLD[p.moneyMood]){p.moneyMood=MIND_MONEY_OLD[p.moneyMood];p.mood=mindMoodGrade(p);}
   const st=pmWinStreak(selectedDay);
   return`<div class="mind" id="pmMind"><div class="mind-cols">
     <div class="mind-box"><div class="mind-bh"><span class="mind-ic">😴</span><b>Sleep</b><span id="pmMindG-sleep">${mindBadge(+p.sleep)}</span></div>
