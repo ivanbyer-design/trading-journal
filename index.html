@@ -693,20 +693,28 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .pm-rate .pm-seg{flex:1;}
 .pm-rate .pm-seg button{min-width:0;height:32px;}
 .pm-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;}
-.mind{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:stretch;}
-.mind-rows{display:flex;flex-direction:column;gap:10px;}
-.mind-row{display:flex;align-items:center;gap:14px;}
-.mind-lbl{display:flex;align-items:center;gap:10px;width:190px;flex-shrink:0;}
-.mind-ic{width:36px;height:36px;border-radius:10px;background:var(--accent-soft);display:inline-flex;align-items:center;justify-content:center;font-size:18px;}
-.mind-lbl b{display:block;font-size:13px;color:var(--text);}.mind-lbl small{font-size:11px;color:var(--text3);}
-.mind-opts{flex:1;display:flex;gap:6px;}
-.mind-opts button{flex:1;height:48px;border-radius:10px;border:1px solid var(--border2);background:var(--surface);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:transform .12s,background .12s;}
-.mind-opts button span{font-size:19px;filter:grayscale(1);opacity:.55;transition:filter .12s,opacity .12s;}
-.mind-opts button i{font-style:normal;font-size:10px;font-weight:700;color:var(--text3);}
-.mind-opts button:hover{transform:translateY(-1px);}.mind-opts button:hover span{filter:none;opacity:1;}
-.mind-opts button.on{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 16%,transparent);}
-.mind-opts button.on span{filter:none;opacity:1;}.mind-opts button.on i{color:var(--mc);}
-.mind-verdict{border-radius:12px;padding:16px;display:flex;align-items:center;gap:16px;border:1px solid var(--border);background:var(--surface2,var(--surface));}
+.mind{display:flex;flex-direction:column;gap:14px;}
+.mind-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.mind-box{border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;}
+.mind-bh{display:flex;align-items:center;gap:9px;margin-bottom:12px;}
+.mind-bh b{font-size:14px;color:var(--text);flex:1;}
+.mind-ic{width:34px;height:34px;border-radius:10px;background:var(--accent-soft);display:inline-flex;align-items:center;justify-content:center;font-size:17px;}
+.mind-badge{display:inline-block;min-width:42px;text-align:center;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:800;color:var(--mc);background:color-mix(in srgb,var(--mc) 16%,transparent);border:1px solid var(--mc);}
+.mind-badge.none{color:var(--text3);background:none;border-color:var(--border2);}
+.mind-hrs{display:flex;align-items:center;gap:10px;}
+.mind-hrs input{width:90px;height:44px;font-size:20px;font-weight:700;text-align:center;}
+.mind-hrs span{font-size:13px;color:var(--text2);}
+.mind-note{font-size:12px;color:var(--text3);margin-top:8px;line-height:1.4;}
+.mind-q{display:block;font-size:12px;color:var(--text2);margin:2px 0 6px;}
+.mind-q~.mind-q{margin-top:10px;}
+.mind-seg button{min-width:0;height:34px;font-size:12px;}
+.mind-seg button.on{border-color:var(--mc)!important;color:var(--mc)!important;background:color-mix(in srgb,var(--mc) 16%,transparent)!important;}
+.mind-streak{margin-top:10px;font-size:12px;line-height:1.4;padding:8px 10px;border-radius:8px;background:var(--yellow-dim);color:var(--yellow);}
+.mind-ft{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.mind-ft>div{border:1px solid var(--border);border-radius:8px;padding:8px 4px;text-align:center;}
+.mind-ft b{display:block;font-size:17px;font-weight:800;color:var(--text);}.mind-ft b small{font-size:10px;font-weight:600;color:var(--text3);margin-left:1px;}
+.mind-ft span{font-size:10.5px;color:var(--text3);}
+.mind-verdict{border-radius:12px;padding:16px;display:flex;align-items:center;gap:16px;border:1px solid var(--border);}
 .mind-verdict.go{background:var(--green-dim);border-color:var(--green);}
 .mind-verdict.light{background:var(--yellow-dim);border-color:var(--yellow);}
 .mind-verdict.out{background:var(--red-dim);border-color:var(--red);}
@@ -716,7 +724,20 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .mind-tag{font-size:16px;font-weight:800;color:var(--text);}
 .mind-verdict.go .mind-tag{color:var(--green);}.mind-verdict.light .mind-tag{color:var(--yellow);}.mind-verdict.out .mind-tag{color:var(--red);}
 .mind-call p{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--text2);}
-@media(max-width:820px){.mind{grid-template-columns:1fr;}.mind-lbl{width:130px;}.mind-lbl small{display:none;}}
+.ft-ov{z-index:1200;}
+.ft-card{position:relative;width:100%;max-width:440px;background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:22px;}
+.ft-x{position:absolute;top:12px;right:12px;background:none;border:none;color:var(--text3);font-size:16px;cursor:pointer;}
+.ft-title{font-size:20px;font-weight:800;color:var(--text);margin-bottom:12px;}
+.ft-steps{display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--text2);}
+.ft-steps>div{display:flex;align-items:center;gap:10px;}
+.ft-dot{width:18px;height:18px;border-radius:50%;display:inline-block;}.ft-dot.go{background:var(--green);}.ft-dot.no{background:var(--red);}
+.ft-p{font-size:13px;color:var(--text2);line-height:1.5;margin:14px 0;}
+.ft-prog{height:4px;border-radius:4px;background:var(--border);overflow:hidden;margin:4px 30px 14px 0;}.ft-prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s;}
+.ft-stage{height:240px;border-radius:12px;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;touch-action:manipulation;transition:background .1s;}
+.ft-stage.good{background:var(--green-dim);}.ft-stage.bad{background:var(--red-dim);}
+.ft-fix{font-size:34px;color:var(--text3);font-weight:300;}
+.ft-circle{width:110px;height:110px;border-radius:50%;}.ft-circle.go{background:var(--green);box-shadow:0 0 40px var(--green-dim);}.ft-circle.no{background:var(--red);box-shadow:0 0 40px var(--red-dim);}
+@media(max-width:900px){.mind-cols{grid-template-columns:1fr;}}
 .pm-3col{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px;}
 .pm-3col .pm-rate span{width:auto;min-width:42px;}
 .lv-list{display:flex;flex-direction:column;gap:6px;}
@@ -3268,16 +3289,40 @@ function pmCheck(i,on){
   document.getElementById('pmProgTxt').textContent=`${p.checklist.length} of ${PM_CHECKLIST.length} done`;
   setDayStatus();
 }
-/* ── Mindset check (premarket card 1): rate sleep / focus / mood, get a trade-or-sit-out call ── */
-const MIND_ROWS=[['sleep','😴','Sleep','How rested am I?'],['focus','🎯','Focus','Can I stay on my plan?'],['mood','🧠','Mood','Calm, or tilted / FOMO?']];
-const MIND_FACES=['😫','😕','😐','🙂','😄'];
+/* ── Mindset check (premarket card 1): sleep hours, a focus test and a money / ego check → trade or sit out ── */
+const MIND_ROWS=[['sleep','😴','Sleep'],['focus','🎯','Focus'],['mood','🧠','Mood']];
 const MIND_COLS=['#f0575a','#f07a3c','#e8a93a','#a3c93a','#2db87d'];
+const MIND_MONEY=[['5','No, I\'m fine'],['3','It would help'],['1','Yes, I need it']];
+const MIND_EGO=[['5','Grounded'],['3','Confident'],['1','Untouchable']];
+function mindSleepGrade(h){h=parseFloat(h);if(!(h>0))return'';return h<5?'1':h<6?'2':h<7?'4':'5';}
+function pmWinStreak(key){
+  const map=tradesByDay(trades.filter(t=>!selectedAccounts.size||selectedAccounts.has(t.account||'Default')));
+  let n=0,sum=0;
+  for(const k of Object.keys(map).filter(k=>k<key).sort().reverse()){const d=map[k].reduce((s,t)=>s+t.pnl,0);if(d>0){n++;sum+=d;}else break;}
+  return{n,sum};
+}
+function mindMoodGrade(p){
+  if(!p.money||!p.ego)return'';
+  let ego=+p.ego;if(pmWinStreak(selectedDay).n>=3)ego=Math.max(1,ego-1);
+  return String(Math.min(+p.money,ego));
+}
+function pmMindReasons(p){
+  const r=[];
+  if(+p.sleep&&+p.sleep<=2)r.push(p.sleepHrs?`only ${+p.sleepHrs}h sleep`:'poor sleep');
+  if(+p.focus&&+p.focus<=2)r.push('weak focus test');
+  if(p.money==='1')r.push('you need money from trading');else if(p.money==='3'&&+p.mood<=3)r.push('money pressure');
+  if(p.ego==='1')r.push('ego is running high');else if(p.ego&&pmWinStreak(selectedDay).n>=3&&+p.ego-1<=3)r.push('long winning run, so watch for overconfidence');
+  return r;
+}
 function pmMindCall(p){
-  const v=MIND_ROWS.map(([f])=>+p[f]||0);
-  if(v.some(x=>!x))return{k:'wait',ic:'🤔',t:'Rate all three',d:`${v.filter(Boolean).length} of 3 rated. Rate sleep, focus and mood to get today's call.`,sc:v.reduce((a,b)=>a+b,0)};
-  const sc=v.reduce((a,b)=>a+b,0),lo=Math.min(...v),low=MIND_ROWS[v.indexOf(lo)][2].toLowerCase();
-  if(lo===1||sc<=7)return{k:'out',ic:'🛑',t:'Sit out today',d:lo===1?`Your ${low} is at 1. Days like this are where the big losses come from. Protect your account: no trades, review and backtest instead.`:'You are running low across the board. Skip live trading today, and come back fresh tomorrow.',sc};
-  if(lo===2||sc<=11)return{k:'light',ic:'⚠️',t:'Trade light',d:`You're not at your best${lo===2?` (${low} is low)`:''}. A+ setups only, half size, and stop after the first loss.`,sc};
+  const v=MIND_ROWS.map(([f])=>+p[f]||0),sc=v.reduce((a,b)=>a+b,0);
+  if(v.some(x=>!x)){
+    const todo=[!v[0]&&'log your sleep',!v[1]&&'take the focus test',!v[2]&&'answer the mood questions'].filter(Boolean);
+    return{k:'wait',ic:'🤔',t:'Finish the check',d:`Still to do: ${todo.join(', ')}.`,sc};
+  }
+  const lo=Math.min(...v),why=pmMindReasons(p),w=why.length?`Why: ${why.join(', ')}. `:'';
+  if(lo===1||sc<=7)return{k:'out',ic:'🛑',t:'Sit out today',d:`${w}This is where the big losses come from. No live trades today. Review or backtest instead.`,sc};
+  if(lo===2||sc<=11)return{k:'light',ic:'⚠️',t:'Trade light',d:`${w}A+ setups only, half size, and stop after the first loss.`,sc};
   return{k:'go',ic:'✅',t:'Green light. Trade your plan',d:'You are rested, focused and calm. Follow your plan and your risk rules.',sc};
 }
 function pmMindVerdictHTML(p){
@@ -3285,14 +3330,106 @@ function pmMindVerdictHTML(p){
   return`<div class="mind-gauge" style="--p:${pct};--c:${col}"><div><b>${c.sc}</b><small>/ 15</small></div></div>
     <div class="mind-call"><span class="mind-tag">${c.ic} ${c.t}</span><p>${c.d}</p></div>`;
 }
-function pmMindHTML(p){
-  const rows=MIND_ROWS.map(([f,ic,l,h])=>`<div class="mind-row"><div class="mind-lbl"><span class="mind-ic">${ic}</span><div><b>${l}</b><small>${h}</small></div></div>
-    <div class="mind-opts">${MIND_FACES.map((fc,i)=>`<button type="button" data-v="${i+1}" style="--mc:${MIND_COLS[i]}" class="${String(p[f])===String(i+1)?'on':''}" onclick="pmMindPick('${f}','${i+1}',this)"><span>${fc}</span><i>${i+1}</i></button>`).join('')}</div></div>`).join('');
-  return`<div class="mind"><div class="mind-rows">${rows}</div><div class="mind-verdict ${pmMindCall(p).k}" id="pmMindOut">${pmMindVerdictHTML(p)}</div></div>`;
+function mindBadge(g){return g?`<span class="mind-badge" style="--mc:${MIND_COLS[g-1]}">${g}/5</span>`:'<span class="mind-badge none">–</span>';}
+function mindSeg(field,opts,p){return`<div class="pm-seg mind-seg">${opts.map(([v,l])=>`<button type="button" data-v="${v}" style="--mc:${MIND_COLS[v-1]}" class="${String(p[field])===v?'on':''}" onclick="pmMindPick('${field}','${v}',this)">${l}</button>`).join('')}</div>`;}
+function mindSleepNote(p){const h=parseFloat(p.sleepHrs);return h>0?(h<6?`<span style="color:var(--red)">Under 6 hours. Your reactions and patience suffer.</span>`:`<span style="color:var(--green)">Rested enough to trade.</span>`):'Under 6 hours is bad, 6 or more is good.';}
+function mindFocusBody(p){
+  const t=p.focusTest;
+  const res=t?`<div class="mind-ft"><div><b>${t.rt||'–'}<small>ms</small></b><span>Reaction</span></div><div><b>${t.miss}</b><span>Missed</span></div><div><b>${t.fa}</b><span>Wrong taps</span></div></div>`:'<div class="mind-note">40-second test: tap only on green, hold back on red. It grades your attention and impulse control.</div>';
+  return`${res}<button type="button" class="btn${t?'':' primary'}" style="width:100%;margin-top:10px" onclick="focusTestOpen()">${t?'↻ Retake focus test':'▶ Start focus session'}</button>`;
 }
-function pmMindPick(f,v,btn){
-  pmPick(f,v,btn);const p=pmGet(),el=document.getElementById('pmMindOut');
-  if(el){el.className='mind-verdict '+pmMindCall(p).k;el.innerHTML=pmMindVerdictHTML(p);}
+function pmMindHTML(p){
+  const st=pmWinStreak(selectedDay);
+  return`<div class="mind" id="pmMind"><div class="mind-cols">
+    <div class="mind-box"><div class="mind-bh"><span class="mind-ic">😴</span><b>Sleep</b><span id="pmMindG-sleep">${mindBadge(+p.sleep)}</span></div>
+      <div class="mind-hrs"><input type="number" step="0.5" min="0" max="14" value="${esc(p.sleepHrs??'')}" placeholder="7.5" oninput="pmMindSleep(this.value)"><span>hours slept</span></div>
+      <div class="mind-note" id="pmMindSleepNote">${mindSleepNote(p)}</div></div>
+    <div class="mind-box"><div class="mind-bh"><span class="mind-ic">🎯</span><b>Focus</b><span id="pmMindG-focus">${mindBadge(+p.focus)}</span></div>
+      <div id="pmMindFocus">${mindFocusBody(p)}</div></div>
+    <div class="mind-box"><div class="mind-bh"><span class="mind-ic">🧠</span><b>Mood</b><span id="pmMindG-mood">${mindBadge(+p.mood)}</span></div>
+      <label class="mind-q">Do I need money from trading today?</label>${mindSeg('money',MIND_MONEY,p)}
+      <label class="mind-q">Ego check after my recent results</label>${mindSeg('ego',MIND_EGO,p)}
+      ${st.n>=3?`<div class="mind-streak">📈 ${st.n}-day winning run (${fmoney(st.sum)}). Winning runs breed overconfidence, so ego counts 1 point lower.</div>`:st.n?`<div class="mind-note" style="margin-top:8px">${st.n}-day winning run going into today.</div>`:''}
+    </div>
+  </div><div class="mind-verdict ${pmMindCall(p).k}" id="pmMindOut">${pmMindVerdictHTML(p)}</div></div>`;
+}
+function pmMindSync(){
+  const p=pmGet();
+  MIND_ROWS.forEach(([f])=>{const el=document.getElementById('pmMindG-'+f);if(el)el.innerHTML=mindBadge(+p[f]);});
+  const el=document.getElementById('pmMindOut');if(el){el.className='mind-verdict '+pmMindCall(p).k;el.innerHTML=pmMindVerdictHTML(p);}
+  const n=document.getElementById('pmMindSleepNote');if(n)n.innerHTML=mindSleepNote(p);
+  const f=document.getElementById('pmMindFocus');if(f)f.innerHTML=mindFocusBody(p);
+}
+function pmMindSleep(v){queueDaySave(()=>{const p=pmGet();p.sleepHrs=v;p.sleep=mindSleepGrade(v);p.updated=new Date().toISOString();});pmMindSync();}
+function pmMindPick(f,v,btn){pmPick(f,v,btn);const p=pmGet();p.mood=mindMoodGrade(p);saveDayData();pmMindSync();}
+
+/* Focus session: go / no-go test. 30 rounds, green = tap, red = hold. */
+let fts=null;
+function focusTestOpen(){
+  let o=document.getElementById('ftOverlay');
+  if(!o){o=document.createElement('div');o.id='ftOverlay';o.className='overlay fts-ov';document.body.appendChild(o);}
+  o.innerHTML=`<div class="fts-card"><button class="fts-x" onclick="focusTestClose()">✕</button>
+    <div class="fts-title">🎯 Focus session</div>
+    <div class="fts-steps"><div><span class="fts-dot go"></span><b>Green</b>: tap or press Space, fast</div><div><span class="fts-dot no"></span><b>Red</b>: don't tap</div></div>
+    <p class="fts-p">30 rounds, about 40 seconds. Speed matters, but tapping on red counts double: it's the same impulse that makes you chase trades.</p>
+    <button class="btn primary" style="width:100%;height:44px" onclick="focusTestStart()">Start</button></div>`;
+  o.classList.add('open');
+}
+function focusTestClose(){if(fts){clearTimeout(fts.timer);fts=null;}document.removeEventListener('keydown',focusTestKey);const o=document.getElementById('ftOverlay');if(o)o.classList.remove('open');}
+function focusTestKey(e){if(e.key==='Escape'){focusTestClose();return;}if(e.code==='Space'){e.preventDefault();focusTestTap();}}
+function focusTestStart(){
+  const seq=[...Array(21).fill(1),...Array(9).fill(0)];
+  for(let i=seq.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[seq[i],seq[j]]=[seq[j],seq[i]];}
+  if(!seq[0]){const g=seq.indexOf(1);[seq[0],seq[g]]=[seq[g],seq[0]];}
+  fts={seq,i:-1,live:false,shown:0,rts:[],miss:0,fa:0,early:0,timer:null};
+  const o=document.getElementById('ftOverlay');
+  o.innerHTML=`<div class="fts-card"><button class="fts-x" onclick="focusTestClose()">✕</button>
+    <div class="fts-prog"><i id="ftProg"></i></div>
+    <div class="fts-stage" id="ftStage" onpointerdown="event.preventDefault();focusTestTap()"><div class="fts-fix">+</div></div>
+    <div class="fts-p" style="text-align:center">Tap the box or press Space on <b style="color:var(--green)">green</b></div></div>`;
+  document.addEventListener('keydown',focusTestKey);
+  fts.timer=setTimeout(focusTestNext,1200);
+}
+function focusTestNext(){
+  if(!fts)return;fts.i++;
+  const pr=document.getElementById('ftProg');if(pr)pr.style.width=(fts.i/fts.seq.length*100)+'%';
+  if(fts.i>=fts.seq.length)return focusTestEnd();
+  const go=fts.seq[fts.i],st=document.getElementById('ftStage');
+  st.innerHTML=`<div class="fts-circle ${go?'go':'no'}"></div>`;fts.live=true;fts.shown=performance.now();
+  fts.timer=setTimeout(()=>{if(!fts)return;if(fts.live&&go)fts.miss++;focusTestGap();},800);
+}
+function focusTestGap(){
+  if(!fts)return;fts.live=false;
+  const st=document.getElementById('ftStage');if(st)st.innerHTML='<div class="fts-fix">+</div>';
+  fts.timer=setTimeout(focusTestNext,450+Math.random()*650);
+}
+function focusTestTap(){
+  if(!fts)return;const st=document.getElementById('ftStage');
+  if(!fts.live){fts.early++;st?.classList.add('bad');setTimeout(()=>st?.classList.remove('bad'),150);return;}
+  fts.live=false;clearTimeout(fts.timer);
+  if(fts.seq[fts.i]){fts.rts.push(performance.now()-fts.shown);st?.classList.add('good');}else{fts.fa++;st?.classList.add('bad');}
+  setTimeout(()=>st?.classList.remove('good','bad'),150);
+  focusTestGap();
+}
+function focusTestGrade(r){
+  if(!r.rt)return 1;
+  const err=r.miss+2*r.fa+r.early;
+  const ge=err<=1?5:err<=2?4:err<=4?3:err<=7?2:1;
+  const gr=r.rt<=450?5:r.rt<=530?4:r.rt<=620?3:r.rt<=750?2:1;
+  return Math.min(ge,gr+1,5);
+}
+function focusTestEnd(){
+  document.removeEventListener('keydown',focusTestKey);
+  const rt=fts.rts.length?Math.round(fts.rts.reduce((a,b)=>a+b,0)/fts.rts.length):0;
+  const r={rt,miss:fts.miss,fa:fts.fa+fts.early,at:new Date().toISOString()};r.grade=focusTestGrade({...r,fa:fts.fa,early:fts.early});
+  fts=null;
+  const p=pmGet();p.focusTest=r;p.focus=String(r.grade);p.updated=r.at;saveDayData();setDayStatus();pmMindSync();
+  const msg=['Your focus is scattered today.','Your focus is below par today.','Your focus is OK, not sharp.','Your focus is good.','Your focus is sharp.'][r.grade-1];
+  document.getElementById('ftOverlay').innerHTML=`<div class="fts-card"><button class="fts-x" onclick="focusTestClose()">✕</button>
+    <div class="fts-title">Focus: <span style="color:${MIND_COLS[r.grade-1]}">${r.grade}/5</span></div>
+    <p class="fts-p" style="margin-top:0">${msg}</p>
+    <div class="mind-fts"><div><b>${rt||'–'}<small>ms</small></b><span>Avg reaction</span></div><div><b>${r.miss}</b><span>Missed greens</span></div><div><b>${r.fa}</b><span>Wrong taps</span></div></div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1" onclick="focusTestStart()">↻ Retake</button><button class="btn primary" style="flex:1" onclick="focusTestClose()">Done</button></div></div>`;
 }
 /* ── Risk calculator (premarket card 6) ── */
 const PT_VAL={ES:50,NQ:20,MES:5,MNQ:2,YM:5,MYM:.5,RTY:50,M2K:5,CL:1000,MCL:100,GC:100,MGC:10};
