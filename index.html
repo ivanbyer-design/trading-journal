@@ -3393,44 +3393,39 @@ function pmMoneyPick(id){
 /* Focus session: 3 sets of 3 questions (quick math, attention to detail, memory). Random each time, 20 s per question. */
 let fts=null;
 const FQ_SETS=[['🧮','Quick math','Trading math in your head','Math'],['🔍','Attention to detail','Read every digit carefully','Detail'],['🧠','Memory','Remember the levels you are shown','Memory']];
-const FQ_TIME=20,FQ_MEM_SECS=6;
+const FQ_TIME=30,FQ_MEM_SECS=8;
 function fqR(a,b){return a+Math.floor(Math.random()*(b-a+1));}
 function fqPick(a){return a[Math.floor(Math.random()*a.length)];}
 function fqShuf(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function fqPx(){return fqR(19000,22000)+fqPick([0,.25,.5,.75]);}
-function fqF(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
-function fqQ(text,ans,wrong,extra){const opts=fqShuf([ans,...[...new Set(wrong.filter(w=>w!==ans))].slice(0,3)]);return{text,opts,ans,...extra};}
-function fqSwap(px){ // same price with two neighbouring digits swapped
-  const s=fqF(px),dot=s.indexOf('.'),d=[...s].map((c,i)=>i+1<dot&&/\d/.test(c)&&/\d/.test(s[i+1])&&c!==s[i+1]?i:-1).filter(i=>i>=0);
-  if(!d.length)return fqF(px+10);const i=fqPick(d);return s.slice(0,i)+s[i+1]+s[i]+s.slice(i+2);
-}
+function fqPx(){return fqR(380,440)*50;}                       // round levels like 21,450
+function fqF(n){return n.toLocaleString('en-US');}
+function fqQ(text,ans,wrong,extra){const opts=fqShuf([ans,...fqShuf([...new Set(wrong.filter(w=>w!==ans))]).slice(0,3)]);return{text,opts,ans,...extra};}
 function fqMath(){
-  const qs=[],stop=fqR(6,30)+fqPick([0,.25,.5,.75]),e=fqPx(),long=Math.random()<.5,sp=long?e-stop:e+stop;
-  qs.push(fqQ(`${long?'Long':'Short'} at <b>${fqF(e)}</b>, stop at <b>${fqF(sp)}</b>. How many points are you risking?`,String(stop),[stop+1,stop-1,stop+.5,stop-.5,stop+2].map(String)));
-  const r=fqR(4,15),k=fqPick([1.5,2,2.5,3]),t=r*k;
-  qs.push(fqQ(`Stop is <b>${r} pts</b>, target is <b>${t} pts</b>. What is the risk to reward?`,`1 : ${k}`,[1.5,2,2.5,3,4].filter(x=>x!==k).map(x=>`1 : ${x}`)));
-  const [sym,pv]=fqPick([['MNQ',2],['MES',5],['NQ',20],['ES',50]]),n=fqR(1,5),d=fqR(5,25),usd=n*pv*d;
-  qs.push(fqQ(`<b>${n} ${sym}</b> contract${n>1?'s':''} ($${pv} a point), stop <b>${d} pts</b> away. What is your dollar risk?`,`$${usd}`,[usd+n*pv,usd-n*pv,usd*2,n*pv*(d+5),usd/2].filter(x=>x>0&&x%1===0).map(x=>`$${x}`)));
+  const qs=[],stop=fqPick([5,10,15,20]),e=fqPx(),long=Math.random()<.5,sp=long?e-stop:e+stop;
+  qs.push(fqQ(`${long?'Long':'Short'} at <b>${fqF(e)}</b>, stop at <b>${fqF(sp)}</b>. How many points are you risking?`,String(stop),[5,10,15,20,25,30].map(String)));
+  const r=fqPick([5,10]),k=fqPick([2,3]),t=r*k;
+  qs.push(fqQ(`Stop is <b>${r} pts</b>, target is <b>${t} pts</b>. What is the risk to reward?`,`1 : ${k}`,['1 : 1','1 : 2','1 : 3','1 : 4','1 : 5']));
+  const [sym,pv]=fqPick([['MNQ',2],['MES',5],['NQ',20]]),n=fqPick([1,2]),d=fqPick([5,10]),usd=n*pv*d;
+  qs.push(fqQ(`<b>${n} ${sym}</b> contract${n>1?'s':''} ($${pv} a point), stop <b>${d} pts</b> away. What is your dollar risk?`,`$${usd}`,[usd*2,usd/2,usd*3,usd*4,usd+100].filter(x=>x>0&&x%1===0).map(x=>`$${x}`)));
   return qs;
 }
 function fqDetail(){
   const qs=[];
-  const base=fqPx(),hi=[base,base+fqPick([.25,.5]),+fqSwap(base).replace(/,/g,''),base-fqPick([.25,.75,1])].map(fqF);
-  const uniq=[...new Set(hi)];const best=uniq.reduce((a,b)=>+b.replace(/,/g,'')>+a.replace(/,/g,'')?b:a);
-  qs.push(fqQ('Which price is the <b>highest</b>?',best,uniq.concat([fqF(base-2),fqF(base-3)])));
-  const dig=fqR(1,9),row=Array.from({length:16},()=>fqR(0,9));const cnt=row.filter(x=>x===dig).length;
-  qs.push(fqQ(`How many times does the digit <b>${dig}</b> appear?<div class="fq-code">${row.join(' ')}</div>`,String(cnt),[cnt+1,cnt-1,cnt+2,cnt-2,cnt+3,cnt+4].filter(x=>x>=0).map(String)));
-  const px=fqPx(),odd=fqSwap(px);
-  const pos=fqR(0,3),list=[0,1,2,3].map(i=>i===pos?odd:fqF(px));
-  qs.push({text:`Three of these prices are the same. <b>Which one is different?</b>`,opts:list.map((v,i)=>`${'ABCD'[i]}: ${v}`),ans:`${'ABCD'[pos]}: ${odd}`});
+  const base=fqPx(),hi=fqShuf([0,50,100,150]).map(x=>fqF(base+x)),best=fqF(base+150);
+  qs.push(fqQ('Which price is the <b>highest</b>?',best,hi));
+  const dig=fqR(1,9),row=Array.from({length:10},()=>fqR(0,9));const cnt=row.filter(x=>x===dig).length;
+  qs.push(fqQ(`How many times does the digit <b>${dig}</b> appear?<div class="fq-code">${row.join(' ')}</div>`,String(cnt),[cnt+1,cnt-1,cnt+2,cnt+3,cnt+4].filter(x=>x>=0).map(String)));
+  const px=fqPx(),odd=fqF(px+fqPick([100,200,-100,-200])),pos=fqR(0,3),list=[0,1,2,3].map(i=>i===pos?odd:fqF(px));
+  qs.push({text:'Three of these prices are the same. <b>Which one is different?</b>',opts:list.map((v,i)=>`${'ABCD'[i]}: ${v}`),ans:`${'ABCD'[pos]}: ${odd}`});
   return qs;
 }
 function fqMemory(){
   return [0,1,2].map(i=>{
-    const lv=fqShuf([fqPx(),fqPx(),fqPx(),fqPx()]).map(fqF),not=i===1;
-    const fakes=lv.map(fqSwap);
-    if(not){const f=fqPick(fakes);return{show:lv,text:'Which level was <b>NOT</b> on the list?',opts:fqShuf([...fqShuf(lv).slice(0,3),f]),ans:f};}
-    const a=fqPick(lv);return{show:lv,text:'Which level <b>was</b> on the list?',opts:fqShuf([a,...fqShuf(fakes).slice(0,3)]),ans:a};
+    const lv=[];while(lv.length<3){const v=fqPx();if(lv.every(x=>Math.abs(x-v)>=300))lv.push(v);}
+    const fakes=[];while(fakes.length<3){const v=fqPx();if([...lv,...fakes].every(x=>Math.abs(x-v)>=150))fakes.push(v);}
+    const L=lv.map(fqF),F=fakes.map(fqF);
+    if(i===1){const f=F[0];return{show:L,text:'Which level was <b>NOT</b> on the list?',opts:fqShuf([...L,f]),ans:f};}
+    const a=fqPick(L);return{show:L,text:'Which level <b>was</b> on the list?',opts:fqShuf([a,...F]),ans:a};
   });
 }
 function focusTestOpen(){
@@ -3439,7 +3434,7 @@ function focusTestOpen(){
   o.innerHTML=`<div class="ft-card"><button class="ft-x" onclick="focusTestClose()">✕</button>
     <div class="ft-title">🎯 Focus session</div>
     <div class="fq-sets">${FQ_SETS.map(([ic,t,d],i)=>`<div><span>${ic}</span><div><b>Set ${i+1}: ${t}</b><small>${d}</small></div></div>`).join('')}</div>
-    <p class="ft-p">3 sets of 3 questions. You get ${FQ_TIME} seconds for each one, and a slow answer counts as wrong. Pick with a tap or keys 1 to 4. Takes about 3 minutes.</p>
+    <p class="ft-p">3 sets of 3 questions. You get ${FQ_TIME} seconds for each one, and a slow answer counts as wrong. Pick with a tap or keys 1 to 4. Takes 2 to 3 minutes.</p>
     <button class="btn primary" style="width:100%;height:44px" onclick="focusTestStart()">Start</button></div>`;
   o.classList.add('open');
 }
@@ -3481,7 +3476,7 @@ function focusTestAnswer(i,btn){
   if(i<0){const t=document.querySelector('.fq-q');if(t)t.insertAdjacentHTML('beforeend','<div class="fq-late">⏱ Out of time</div>');}
   fts.timer=setTimeout(focusTestNext,ok?650:1300);
 }
-function focusTestGrade(n){return n>=9?5:n>=8?4:n>=6?3:n>=4?2:1;}
+function focusTestGrade(n){return n>=8?5:n>=7?4:n>=5?3:n>=3?2:1;}
 function focusTestEnd(){
   document.removeEventListener('keydown',focusTestKey);
   const n=fts.right.reduce((a,b)=>a+b,0),r={score:n,total:9,sets:[...fts.right],secs:Math.round(fts.secs/9*10)/10,at:new Date().toISOString()};r.grade=focusTestGrade(n);
