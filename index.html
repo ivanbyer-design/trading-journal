@@ -703,6 +703,11 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .ctx-card small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);font-weight:700;}
 .ctx-card b{font-size:18px;font-weight:800;color:var(--cc);}.ctx-card.none b{font-size:14px;color:var(--text);}
 .ctx-card p{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--text2);}.ctx-card.none p{margin-top:2px;}
+.ctx-close{margin-top:10px;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:600;line-height:1.4;}
+.ctx-close.ok{background:var(--green-dim);color:var(--green);border:1px solid var(--green);}
+.ctx-close.warn{background:var(--yellow-dim);color:var(--yellow);border:1px solid var(--yellow);}
+.ctx-close.lean{background:var(--surface);color:var(--text2);border:1px solid var(--border2);}
+.ctx-close.none{color:var(--text3);font-weight:500;border:1px dashed var(--border2);}
 .ctx-svg{display:block;width:100%;height:auto;max-height:130px;margin-top:10px;font-family:var(--font-d);}
 .pm-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;}
 .mind{display:flex;flex-direction:column;gap:14px;}
@@ -2841,7 +2846,7 @@ function djOverviewHTML(key){
       ${row('Risk / trade',m(r.perTrade))}${row('Stop',r.stop?`${r.stop} pts`:'—')}${row('Size',r.contracts!=null?`${r.contracts} ${p.riskSym||'ES'}`:'—')}</div>
     ${djScenHTML(p,r,key)}
     <div class="dj-sub">Market context</div>
-    <div class="dj-bias"><div><span>Condition</span>${chip(COND,p.condition)}</div><div><span>Playbook</span>${CTX_PLAY[p.condition]?`<span class="dj-chip ${COND[p.condition][1]}">${CTX_PLAY[p.condition].ic} ${CTX_PLAY[p.condition].t}</span>`:'<span class="dj-chip">Not set</span>'}</div></div>
+    <div class="dj-bias"><div><span>Condition</span>${chip(COND,p.condition)}</div><div><span>Playbook</span>${CTX_PLAY[p.condition]?`<span class="dj-chip ${COND[p.condition][1]}">${CTX_PLAY[p.condition].ic} ${CTX_PLAY[p.condition].t}</span>`:'<span class="dj-chip">Not set</span>'}</div>${p.vsClose?`<div><span>Vs yesterday's close</span><span class="dj-chip ${p.vsClose==='above'?'bull':'bear'}">${p.vsClose==='above'?'▲ Above':'▼ Below'}</span></div>`:''}</div>
     ${p.conditionWhy||p.biasWhy?`<div class="dj-why">${esc(p.conditionWhy||p.biasWhy)}</div>`:''}
     ${pmHasContent(p)?'':`<div class="pm-meter-note" style="margin-top:8px">No premarket plan yet. ${go}Fill it in →</a></div>`}
     ${p.stopRule?`<div class="dj-why" style="margin-top:6px"><b>Stop rule:</b> ${esc(p.stopRule)}</div>`:''}`;
@@ -3349,11 +3354,18 @@ function ctxSVG(k,p){
     ${[[72,86],[132,64],[192,40]].map(([x,y])=>dot(x,f(y),c,up?'BUY':'SELL',up?14:-8)).join('')}
   </svg>`;
 }
+// How price vs yesterday's close fits with the condition: [tone, text]
+function ctxCloseNote(p){
+  const a=p.vsClose==='above',b=p.vsClose==='below';if(!a&&!b)return null;
+  return{imbUp:a?['ok','Above yesterday\'s close confirms the longs.']:['warn','Below yesterday\'s close works against longs. Wait for price to reclaim it, or size down.'],
+    imbDown:b?['ok','Below yesterday\'s close confirms the shorts.']:['warn','Above yesterday\'s close works against shorts. Wait for price to lose it, or size down.'],
+    balance:a?['lean','Above yesterday\'s close: lean on the VAL buys, be pickier with VAH sells.']:['lean','Below yesterday\'s close: lean on the VAH sells, be pickier with VAL buys.']}[p.condition]||null;
+}
 function pmCtxHTML(p){
   const pl=CTX_PLAY[p.condition];
   if(!pl)return`<div class="ctx-card none"><div class="ctx-ic">?</div><div><b>Pick a condition</b><p>Choose Balanced or Imbalanced to see today's playbook.</p></div></div>`;
   return`<div class="ctx-card ${pl.k}"><div class="ctx-top"><div class="ctx-ic">${pl.ic}</div><div><small>Today's playbook</small><b>${pl.t}</b></div></div>
-    ${ctxSVG(pl.k,p)}<p>${pl.d}</p></div>`;
+    ${ctxSVG(pl.k,p)}<p>${pl.d}</p>${(n=>n?`<div class="ctx-close ${n[0]}">${n[0]==='ok'?'✓':n[0]==='warn'?'⚠':'↕'} ${n[1]}</div>`:p.vsClose?'':'<div class="ctx-close none">Pick above or below yesterday\'s close to check it.</div>')(ctxCloseNote(p))}</div>`;
 }
 function pmCtxRender(){const el=document.getElementById('pmCtx');if(el)el.innerHTML=pmCtxHTML(pmGet());}
 
@@ -3627,6 +3639,7 @@ function planViewHTML(key){
         <div class="pm-h"><span class="n">2</span>Market context</div>
         <div class="pm-2col">
           <div class="fg"><label>Condition</label>${seg('condition',[['balance','Balanced','neu'],['imbUp','Imbalanced up','bull'],['imbDown','Imbalanced down','bear']]).replace(/onclick="pmPick\('condition','([^']+)',this\)"/g,`onclick="pmPick('condition','$1',this);pmCtxRender()"`)}
+            <label style="margin-top:12px">Price vs yesterday's close</label>${seg('vsClose',[['above','▲ Above','bull'],['below','▼ Below','bear']]).replace(/onclick="pmPick\('vsClose','([^']+)',this\)"/g,`onclick="pmPick('vsClose','$1',this);pmCtxRender()"`)}
             <div style="margin-top:10px">${ta('conditionWhy','Why? e.g. Opened inside yesterday\'s value, rotating between VAH and VAL',3)}</div></div>
           <div class="ctx" id="pmCtx">${pmCtxHTML(p)}</div>
         </div>
