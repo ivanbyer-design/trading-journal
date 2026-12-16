@@ -3753,7 +3753,7 @@ function mkBlockHTML(scope){
       <span>${MK_TEXT[scope][1]}</span>
       <div class="mk-add">${fileBtn('Choose image','btn primary')}
         <input type="text" placeholder="https://www.tradingview.com/x/…" onkeydown="if(event.key==='Enter')mkAddUrl('${scope}',this.value)">
-        <button class="btn" onclick="mkAddUrl('${scope}',this.previousElementSibling.value)">Embed link</button></div>
+        ${scope==='pm'?'':`<button class="btn" onclick="mkAddUrl('${scope}',this.previousElementSibling.value)">Embed link</button>`}</div>
     </div></div>`;
   const i=Math.min(mkSel[scope],cs.length-1),c=cs[i],src=mkSrc(c);
   return`<div class="mk${sm}" id="mk-${scope}">
@@ -3768,7 +3768,7 @@ function mkBlockHTML(scope){
     <div class="mk-more">
       <span>${cs.length} image${cs.length!==1?'s':''} · drop, paste or tap + to add more</span>
       <input type="text" placeholder="or paste a TradingView / image link" onkeydown="if(event.key==='Enter')mkAddUrl('${scope}',this.value)">
-      <button class="btn" onclick="mkAddUrl('${scope}',this.previousElementSibling.value)">Embed link</button>
+      ${scope==='pm'?'':`<button class="btn" onclick="mkAddUrl('${scope}',this.previousElementSibling.value)">Embed link</button>`}
     </div>
   </div>`;
 }
