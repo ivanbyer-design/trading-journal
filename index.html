@@ -791,6 +791,11 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .lv-del{height:32px;border:1px solid var(--border2);background:transparent;border-radius:8px;color:var(--text3);cursor:pointer;}
 .lv-del:hover{color:var(--red);border-color:var(--red);}
 .lv-add{margin-top:8px;}
+.va-pos{display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:10px;padding:8px 12px 8px 6px;margin-bottom:12px;}
+.va-bar{width:44px;height:68px;flex-shrink:0;}
+.va-side{flex:1;min-width:0;}
+.va-pos .pm-seg button{min-width:0;height:32px;font-size:12px;}
+.va-note{font-size:12px;color:var(--text3);margin-top:6px;line-height:1.4;}
 .lv-quick{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
 .lv-chip{height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-family:var(--font-d);font-size:12px;font-weight:700;cursor:pointer;}
 .lv-chip:hover{border-color:var(--accent);color:var(--accent);}
@@ -2859,7 +2864,7 @@ function djOverviewHTML(key){
       ${row('Risk / trade',m(r.perTrade))}${row('Stop',r.stop?`${r.stop} pts`:'—')}${row('Size',r.contracts!=null?`${r.contracts} ${p.riskSym||'ES'}`:'—')}</div>
     ${djScenHTML(p,r,key)}
     <div class="dj-sub">Market context</div>
-    <div class="dj-bias"><div><span>Condition</span>${chip(COND,p.condition)}</div><div><span>Playbook</span>${CTX_PLAY[p.condition]?`<span class="dj-chip ${COND[p.condition][1]}">${CTX_PLAY[p.condition].ic} ${CTX_PLAY[p.condition].t}</span>`:'<span class="dj-chip">Not set</span>'}</div>${p.vsClose?`<div><span>Vs yesterday's close</span><span class="dj-chip ${p.vsClose==='above'?'bull':'bear'}">${p.vsClose==='above'?'▲ Above':'▼ Below'}</span></div>`:''}</div>
+    <div class="dj-bias"><div><span>Condition</span>${chip(COND,p.condition)}</div><div><span>Playbook</span>${CTX_PLAY[p.condition]?`<span class="dj-chip ${COND[p.condition][1]}">${CTX_PLAY[p.condition].ic} ${CTX_PLAY[p.condition].t}</span>`:'<span class="dj-chip">Not set</span>'}</div>${p.vaPos?`<div><span>Vs value area</span><span class="dj-chip ${VA_POS.find(x=>x[0]===p.vaPos)[2]}">${VA_POS.find(x=>x[0]===p.vaPos)[1]}</span></div>`:''}${p.vsClose?`<div><span>Vs yesterday's close</span><span class="dj-chip ${p.vsClose==='above'?'bull':'bear'}">${p.vsClose==='above'?'▲ Above':'▼ Below'}</span></div>`:''}</div>
     ${p.conditionWhy||p.biasWhy?`<div class="dj-why">${esc(p.conditionWhy||p.biasWhy)}</div>`:''}
     ${pmHasContent(p)?'':`<div class="pm-meter-note" style="margin-top:8px">No premarket plan yet. ${go}Fill it in →</a></div>`}
     ${p.stopRule?`<div class="dj-why" style="margin-top:6px"><b>Stop rule:</b> ${esc(p.stopRule)}</div>`:''}`;
@@ -3323,6 +3328,17 @@ function pmNewsToNotes(btn){
   saveDayData();djRender('djNotes',djNotesHTML);
   toast(add.length?`Moved ${add.length} line${add.length>1?'s':''} into Day notes`:'Already in your Day notes','success');
 }
+// Price vs previous day's value area (key levels card)
+const VA_POS=[['above','Above PDVAH','bull','Price is above yesterday\'s value. Buyers are in control.'],['inside','Inside value','neu','Price is between PDVAH and PDVAL. Expect rotation inside the range.'],['below','Below PDVAL','bear','Price is below yesterday\'s value. Sellers are in control.']];
+function pmVaPosHTML(p){
+  const cur=VA_POS.find(x=>x[0]===p.vaPos),num=v=>ctxNum(v),y={above:12,inside:50,below:88}[p.vaPos];
+  const bar=`<svg viewBox="0 0 64 100" class="va-bar"><rect x="14" y="30" width="36" height="40" rx="4" fill="var(--accent)" opacity=".15"/>
+    <line x1="10" y1="30" x2="54" y2="30" stroke="var(--red)" stroke-width="2"/><line x1="10" y1="70" x2="54" y2="70" stroke="var(--green)" stroke-width="2"/>
+    ${y!=null?`<circle cx="32" cy="${y}" r="7" fill="${p.vaPos==='above'?'var(--green)':p.vaPos==='below'?'var(--red)':'var(--accent)'}" stroke="var(--surface)" stroke-width="2"/>`:''}</svg>`;
+  return`${bar}<div class="va-side"><div class="pm-seg">${VA_POS.map(([v,l,c])=>`<button type="button" data-v="${v}" class="${c}${p.vaPos===v?' on':''}" onclick="pmVaPick('${v}')">${l}</button>`).join('')}</div>
+    <div class="va-note">${cur?cur[3]:`Pick where price is trading vs PDVAH${num(p.vah)?' ('+num(p.vah)+')':''} and PDVAL${num(p.val)?' ('+num(p.val)+')':''}.`}</div></div>`;
+}
+function pmVaPick(v){const p=pmGet();p.vaPos=p.vaPos===v?'':v;p.updated=new Date().toISOString();saveDayData();setDayStatus();const el=document.getElementById('pmVaPos');if(el)el.innerHTML=pmVaPosHTML(p);}
 function pmLvls(p){return Array.isArray(p.lvls)&&p.lvls.length?p.lvls:[{id:'_new',name:'',price:''}];}
 function pmLvlsOwn(p){if(!Array.isArray(p.lvls)||!p.lvls.length)p.lvls=[{id:'_new',name:'',price:''}];return p.lvls;}
 function pmLvlsHTML(p){return pmLvls(p).map((x,i)=>`<div class="lv-row" data-id="${x.id}"><span class="lv-n">${i+1}</span>
@@ -3344,7 +3360,7 @@ function pmLvlDel(id){const p=pmGet();p.lvls=pmLvlsOwn(p).filter(x=>x.id!==id);i
 
 /* ── Premarket plan view ── */
 function pmGet(){const k=selectedDay;if(!premarket[k])premarket[k]={};return premarket[k];}
-function pmSet(field,val){queueDaySave(()=>{const p=pmGet();p[field]=val;p.updated=new Date().toISOString();});if(field==='vah'||field==='val'||field==='poc')pmCtxRender();}
+function pmSet(field,val){queueDaySave(()=>{const p=pmGet();p[field]=val;p.updated=new Date().toISOString();});if(field==='vah'||field==='val'||field==='poc'){pmCtxRender();const el=document.getElementById('pmVaPos');if(el&&!pmGet().vaPos)el.innerHTML=pmVaPosHTML(pmGet());}}
 function pmPick(field,val,btn){
   const p=pmGet();p[field]=p[field]===val?'':val;p.updated=new Date().toISOString();saveDayData();
   btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(p[field])));
@@ -3691,6 +3707,7 @@ function planViewHTML(key){
           <div class="fg"><label>Prev. day POC</label>${inp('poc','e.g. 21385.50')}</div>
           <div class="fg"><label>Prev. day VAL</label>${inp('val','e.g. 21320.25')}</div>
         </div>
+        <div class="fg"><label>Where is price now?</label><div class="va-pos" id="pmVaPos">${pmVaPosHTML(p)}</div></div>
         <div class="fg"><label>My levels · tap to add, then type the price</label><div class="lv-quick" id="pmLvlQuick">${pmLvlQuickHTML(p)}</div><div class="lv-list" id="pmLvls">${pmLvlsHTML(p)}</div>
           <button type="button" class="btn lv-add" onclick="pmLvlAdd()">+ Add level</button></div>
         ${(p.levels||'').trim()?`<div class="fg" style="margin-top:10px"><label>Level notes</label>${ta('levels','Anything else about today\'s levels…',2)}</div>`:''}
