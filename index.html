@@ -701,9 +701,8 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .mind-ic{width:34px;height:34px;border-radius:10px;background:var(--accent-soft);display:inline-flex;align-items:center;justify-content:center;font-size:17px;}
 .mind-badge{display:inline-block;min-width:42px;text-align:center;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:800;color:var(--mc);background:color-mix(in srgb,var(--mc) 16%,transparent);border:1px solid var(--mc);}
 .mind-badge.none{color:var(--text3);background:none;border-color:var(--border2);}
-.mind-hrs{display:flex;align-items:center;gap:10px;}
-.mind-hrs input{width:90px;height:44px;font-size:20px;font-weight:700;text-align:center;}
-.mind-hrs span{font-size:13px;color:var(--text2);}
+.mind-hrs{flex-wrap:nowrap;gap:5px;}
+.mind-hrs button{height:40px;font-size:14px;font-weight:700;}
 .mind-note{font-size:12px;color:var(--text3);margin-top:8px;line-height:1.4;}
 .mind-q{display:block;font-size:12px;color:var(--text2);margin:2px 0 6px;}
 .mind-q~.mind-q{margin-top:10px;}
@@ -3294,6 +3293,7 @@ const MIND_ROWS=[['sleep','😴','Sleep'],['focus','🎯','Focus'],['mood','🧠
 const MIND_COLS=['#f0575a','#f07a3c','#e8a93a','#a3c93a','#2db87d'];
 const MIND_MONEY=[['5','No, I\'m fine'],['3','It would help'],['1','Yes, I need it']];
 const MIND_EGO=[['5','Grounded'],['3','Confident'],['1','Untouchable']];
+const MIND_HRS=[['4','≤4'],['5','5'],['6','6'],['7','7'],['8','8'],['9','9+']];
 function mindSleepGrade(h){h=parseFloat(h);if(!(h>0))return'';return h<5?'1':h<6?'2':h<7?'4':'5';}
 function pmWinStreak(key){
   const map=tradesByDay(trades.filter(t=>!selectedAccounts.size||selectedAccounts.has(t.account||'Default')));
@@ -3308,7 +3308,7 @@ function mindMoodGrade(p){
 }
 function pmMindReasons(p){
   const r=[];
-  if(+p.sleep&&+p.sleep<=2)r.push(p.sleepHrs?`only ${+p.sleepHrs}h sleep`:'poor sleep');
+  if(+p.sleep&&+p.sleep<=2)r.push(p.sleepHrs?(+p.sleepHrs<=4?'4h of sleep or less':`only ${+p.sleepHrs}h sleep`):'poor sleep');
   if(+p.focus&&+p.focus<=2)r.push('weak focus test');
   if(p.money==='1')r.push('you need money from trading');else if(p.money==='3'&&+p.mood<=3)r.push('money pressure');
   if(p.ego==='1')r.push('ego is running high');else if(p.ego&&pmWinStreak(selectedDay).n>=3&&+p.ego-1<=3)r.push('long winning run, so watch for overconfidence');
@@ -3342,7 +3342,8 @@ function pmMindHTML(p){
   const st=pmWinStreak(selectedDay);
   return`<div class="mind" id="pmMind"><div class="mind-cols">
     <div class="mind-box"><div class="mind-bh"><span class="mind-ic">😴</span><b>Sleep</b><span id="pmMindG-sleep">${mindBadge(+p.sleep)}</span></div>
-      <div class="mind-hrs"><input type="number" step="0.5" min="0" max="14" value="${esc(p.sleepHrs??'')}" placeholder="7.5" oninput="pmMindSleep(this.value)"><span>hours slept</span></div>
+      <label class="mind-q">Hours slept last night</label>
+      <div class="pm-seg mind-seg mind-hrs" id="pmMindHrs">${MIND_HRS.map(([v,l])=>`<button type="button" data-v="${v}" style="--mc:${MIND_COLS[mindSleepGrade(v)-1]}" class="${p.sleepHrs!=null&&p.sleepHrs!==''&&Math.min(9,Math.max(4,Math.floor(+p.sleepHrs)))===+v?'on':''}" onclick="pmMindSleep(this.classList.contains('on')?'':'${v}')">${l}</button>`).join('')}</div>
       <div class="mind-note" id="pmMindSleepNote">${mindSleepNote(p)}</div></div>
     <div class="mind-box"><div class="mind-bh"><span class="mind-ic">🎯</span><b>Focus</b><span id="pmMindG-focus">${mindBadge(+p.focus)}</span></div>
       <div id="pmMindFocus">${mindFocusBody(p)}</div></div>
@@ -3360,7 +3361,8 @@ function pmMindSync(){
   const n=document.getElementById('pmMindSleepNote');if(n)n.innerHTML=mindSleepNote(p);
   const f=document.getElementById('pmMindFocus');if(f)f.innerHTML=mindFocusBody(p);
 }
-function pmMindSleep(v){queueDaySave(()=>{const p=pmGet();p.sleepHrs=v;p.sleep=mindSleepGrade(v);p.updated=new Date().toISOString();});pmMindSync();}
+function pmMindSleep(v){const p=pmGet();p.sleepHrs=v;p.sleep=mindSleepGrade(v);p.updated=new Date().toISOString();saveDayData();
+  document.querySelectorAll('#pmMindHrs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));pmMindSync();}
 function pmMindPick(f,v,btn){pmPick(f,v,btn);const p=pmGet();p.mood=mindMoodGrade(p);saveDayData();pmMindSync();}
 
 /* Focus session: go / no-go test. 30 rounds, green = tap, red = hold. */
