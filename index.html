@@ -628,6 +628,13 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .ds-h a{font-size:12px;font-weight:600;color:var(--accent);text-decoration:none;}
 .dsp{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);}
 .dsp .ds-l{display:flex;justify-content:space-between;}.dsp .ds-l a{text-transform:none;letter-spacing:0;font-size:11.5px;color:var(--accent);text-decoration:none;}
+.dsp-pb{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1px solid var(--cc);background:color-mix(in srgb,var(--cc) 10%,transparent);margin-top:6px;--cc:var(--accent);}
+.dsp-pb.long{--cc:var(--green);}.dsp-pb.short{--cc:var(--red);}
+.dsp-pb>span{width:30px;height:30px;border-radius:8px;background:var(--cc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex-shrink:0;}
+.dsp-pb small{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);}
+.dsp-pb b{font-size:14px;font-weight:800;color:var(--cc);}
+.dsp-pb p{margin:3px 0 0;font-size:12px;line-height:1.4;color:var(--text2);}
+.dsp-cn.ok{color:var(--green)!important;}.dsp-cn.warn{color:var(--yellow)!important;}
 .dsp-k{font-size:12px;font-weight:700;color:var(--text);margin:8px 0 3px;}
 .ds-sec+.ds-sec{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
 .ds-l{font-family:var(--font-d);font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);margin-bottom:5px;}
@@ -2928,7 +2935,7 @@ function daySummaryHTML(key,dt){
   if(lines.length)secs.push(['Journal notes',`<ul class="ds-ul">${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`]);
   const RV={yes:'Yes',partly:'Partly',no:'No'};
   if(RV[p.review]||tx(p.reviewWhy))secs.push(['Did I follow my plan?',`<div class="ds-t">${RV[p.review]?`<span class="ds-rv ${p.review}">${RV[p.review]}</span>`:''}${esc(tx(p.reviewWhy))}</div>`]);
-  [['conditionWhy','Market context'],['biasWhy','Bias'],['news','News & events'],['levels','Level notes'],['stopRule','Stop rule']]
+  [['news','News & events'],['levels','Level notes'],['stopRule','Stop rule']]
     .forEach(([f,l])=>{if(tx(p[f]))secs.push([`Premarket · ${l}`,`<div class="ds-t">${esc(tx(p[f]))}</div>`]);});
   const tn=dt.filter(t=>tx(t.notes)||tx(t.quickNote));
   if(tn.length)secs.push(['Trade notes',tn.map(t=>`<div class="ds-t" style="margin-bottom:6px"><b>${ftime(t.date)} · ${esc(t.symbol)} ${t.direction}</b>${t.pnl!=null?` <span style="color:${t.pnl>=0?'var(--green)':'var(--red)'}">${fmoney(t.pnl)}</span>`:''}<br>${esc([tx(t.quickNote),tx(t.notes)].filter(Boolean).join('\n'))}</div>`).join('')]);
@@ -3470,9 +3477,10 @@ function pmLvlFixDel(f){const p=pmGet();p.lvOn=(p.lvOn||[]).filter(x=>x!==f);if(
 function pmLvlNext(e,el){if(e.key!=='Enter')return;e.preventDefault();const all=[...document.querySelectorAll('.lv-px')],n=all[all.indexOf(el)+1];if(n)n.focus();else pmLvlAdd();}
 // Day pop-up: the day's game plan (A+ setup + if / then scenarios), shown above the journal notes
 function dsPlanHTML(p,go){
-  const setup=String(p.setup||'').trim(),sc=String(p.scenarios||'').split('\n').map(x=>x.trim()).filter(Boolean);
-  if(!setup&&!sc.length)return'';
+  const setup=String(p.setup||'').trim(),sc=String(p.scenarios||'').split('\n').map(x=>x.trim()).filter(Boolean),pl=CTX_PLAY[p.condition],cn=ctxCloseNote(p);
+  if(!setup&&!sc.length&&!pl)return'';
   return`<div class="dsp"><div class="ds-l">Game plan ${go('plan','Open →')}</div>
+    ${pl?`<div class="dsp-pb ${pl.k}"><span>${pl.ic}</span><div><small>Today's playbook</small><b>${pl.t}</b><p>${pl.d}</p>${cn?`<p class="dsp-cn ${cn[0]}">${cn[0]==='ok'?'✓':cn[0]==='warn'?'⚠':'↕'} ${cn[1]}</p>`:''}</div></div>`:''}
     ${setup?`<div class="dsp-k">🎯 A+ setup</div><div class="ds-t">${esc(setup)}</div>`:''}
     ${sc.length?`<div class="dsp-k">🔀 If / then</div><ul class="ds-ul">${sc.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}</div>`;
 }
