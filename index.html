@@ -836,6 +836,8 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .lv-mi:hover em{display:inline;}.lv-mi em:hover{color:var(--red);}
 .lv-new{justify-content:center;border-style:dashed;color:var(--accent);font-size:16px;}
 .lv-pf{display:flex;gap:6px;padding:2px 2px 6px;}.lv-pf[hidden]{display:none;}
+.lv-pf{flex-wrap:wrap;}.lv-pc{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
+.lv-pc .lv-mi{height:28px;font-size:11.5px;justify-content:center;}
 .lv-pf input{flex:1;min-width:0;height:32px;font-size:12px;}.lv-pf .btn{height:32px;font-size:12px;padding:0 12px;}
 .lv-mc{width:100%;height:34px;margin-top:4px;border-radius:8px;border:1px dashed var(--border2);background:none;color:var(--accent);font-family:var(--font-d);font-size:12.5px;font-weight:700;cursor:pointer;}
 .lv-mc:hover{border-color:var(--accent);}
@@ -2908,7 +2910,7 @@ function djOverviewHTML(key){
   return`<div class="pm-h">Today's plan</div>
     <div class="dj-sub">Risk plan</div>
     <div class="dj-kvs">${row('Max loss',m(r.maxLoss),'var(--red)')}${row('Daily target',m(r.target),'var(--green)')}${row('Max losses',p.maxTrades||'—')}
-      ${row('Risk / trade',m(r.perTrade))}${row('Stop',r.stop?`${r.stop} pts`:'—')}${row('Size',r.contracts!=null?`${r.contracts} ${p.riskSym||'ES'}`:'—')}</div>
+      ${row('Risk / trade',m(r.perTrade))}</div>
     ${djScenHTML(p,r,key)}
     <div class="dj-sub">Market context</div>
     <div class="dj-bias"><div><span>Condition</span>${chip(COND,p.condition)}</div><div><span>Playbook</span>${CTX_PLAY[p.condition]?`<span class="dj-chip ${COND[p.condition][1]}">${CTX_PLAY[p.condition].ic} ${CTX_PLAY[p.condition].t}</span>`:'<span class="dj-chip">Not set</span>'}</div>${p.vix?`<div><span>VIX</span><span class="dj-chip">${VIX_REG.find(x=>x[0]===p.vix)?.[1]||''}</span></div>`:''}${p.vaPos?`<div><span>Vs value area</span><span class="dj-chip ${VA_POS.find(x=>x[0]===p.vaPos)[2]}">${VA_POS.find(x=>x[0]===p.vaPos)[1]}</span></div>`:''}${p.vsClose?`<div><span>Vs yesterday's close</span><span class="dj-chip ${p.vsClose==='above'?'bull':'bear'}">${p.vsClose==='above'?'▲ Above':'▼ Below'}</span></div>`:''}</div>
@@ -2927,7 +2929,7 @@ function dayLive(key,r){
 }
 // "Max trades" in the plan means max LOSSES: only losing trades use up an attempt; wins and breakevens don't.
 // Allowed risk per attempt = (loss budget left + a share of today's profit, default 25%) ÷ losses left
-function djProfitPct(p){return p.profitPct===undefined||p.profitPct===''?25:+p.profitPct;}
+function djProfitPct(p){return 0;} // 'Add profit to risk' was removed
 function djAllowed(p,lossLeft,pnl,lossesLeft){return lossesLeft>0?(lossLeft+Math.max(0,pnl)*djProfitPct(p)/100)/lossesLeft:0;}
 // Whole contracts: never above the allowed risk (rounded down), and cut to just what a 2R win needs for the pace
 function djCt(each,allowed,pace){
@@ -3263,7 +3265,7 @@ function djAdjNote(a,b,label){
   if(!label)return;
   const m=fmoney,lines=[],ctTxt=st=>`${st.ct} ${st.sym}`;
   if(a.lv.lossesLeft!==b.lv.lossesLeft)lines.push(['Losses left',`${a.lv.lossesLeft} → <b>${b.lv.lossesLeft}</b>`]);
-  if(Math.abs(a.risk-b.risk)>.005)lines.push(['Allowed risk',`${m(a.risk)} → <b>${m(b.risk)}</b>`,`(${m(b.lv.lossLeft)} loss left${b.lv.pnl>0?` + ${djProfitPct(b.p)}% of ${m(b.lv.pnl)} profit`:''}) ÷ ${b.lv.lossesLeft} loss${b.lv.lossesLeft===1?'':'es'} left`]);
+  if(Math.abs(a.risk-b.risk)>.005)lines.push(['Allowed risk',`${m(a.risk)} → <b>${m(b.risk)}</b>`,`(${m(b.lv.lossLeft)} loss left${b.lv.pnl>0&&djProfitPct(b.p)?` + ${djProfitPct(b.p)}% of ${m(b.lv.pnl)} profit`:''}) ÷ ${b.lv.lossesLeft} loss${b.lv.lossesLeft===1?'':'es'} left`]);
   if(b.r.target&&Math.abs(a.pace-b.pace)>.005)lines.push(['Target pace',`${m(a.pace)} → <b>${m(b.pace)}</b> / attempt`,`${m(b.lv.targetLeft)} target left ÷ ${Math.max(1,b.lv.lossesLeft)}`]);
   const why=!b.risk?(b.lv.lossesLeft?'max loss reached':'max losses taken'):b.byTarget?`a 2R win (${m(b.ct*b.stop*b.pv*2)}) covers the ${m(b.pace)} pace`:b.ct?`${m(b.ct*b.stop*b.pv)} risk fits the ${m(b.risk)} allowed`:'1 contract is over the allowed risk';
   const dir=b.ct>a.ct?'up':b.ct<a.ct?'down':'same';
@@ -3396,13 +3398,16 @@ function pmLvlNext(e,el){if(e.key!=='Enter')return;e.preventDefault();const all=
 function pmLvls(p){return Array.isArray(p.lvls)?p.lvls:[];}
 function pmLvlsOwn(p){if(!Array.isArray(p.lvls))p.lvls=[];return p.lvls;}
 function lvTag(name){const n=(name||'').toLowerCase(),tok=n.split(/[^a-z]+/),has=k=>tok.some(t=>new RegExp('^[a-z]{0,3}'+k+'$').test(t));return tok.includes('demand')?'vah':tok.includes('supply')?'val':has('vah')||/value area high/.test(n)?'vah':has('poc')?'poc':has('val')||/value area low/.test(n)?'val':'';}
+// Presets are saved as {n:name, c:'vah'|'poc'|'val'|''} (older ones are plain names)
+function lvPresetList(){return(settings.lvPresets||[]).map(x=>typeof x==='string'?{n:x,c:''}:x);}
+function lvCls(name){const k=String(name||'').trim().toLowerCase(),pr=lvPresetList().find(x=>x.n.toLowerCase()===k);return pr&&pr.c?pr.c:lvTag(name);}
 function pmLvlsHTML(p){
   const fixed=lvFixOn(p).map(([f,l,t])=>`<div class="lv-row"><span class="lv-tag ${t}">${l}</span>
   <input class="lv-px" type="number" inputmode="decimal" step="any" data-f="${f}" value="${esc(p[f]??'')}" placeholder="Price" oninput="pmSet('${f}',this.value)" onkeydown="pmLvlNext(event,this)">
   <button type="button" class="lv-del" title="Remove level" onclick="pmLvlFixDel('${f}')">✕</button></div>`).join('');
   const own=pmLvls(p);if(!fixed&&!own.length)return'<div class="lv-empty">No levels yet. Use <b>+ Add level</b> to pick the levels you want to watch.</div>';
   return fixed+own.map(x=>`<div class="lv-row" data-id="${x.id}">
-  <input class="lv-name ${lvTag(x.name)}" value="${esc(x.name||'')}" placeholder="e.g. PWVAH" oninput="pmLvlSet('${x.id}','name',this.value);this.className='lv-name '+lvTag(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.focus()}">
+  <input class="lv-name ${lvCls(x.name)}" value="${esc(x.name||'')}" placeholder="e.g. PWVAH" oninput="pmLvlSet('${x.id}','name',this.value);this.className='lv-name '+lvCls(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.focus()}">
   <input class="lv-px" type="number" inputmode="decimal" step="any" value="${esc(x.price??'')}" placeholder="Price" oninput="pmLvlSet('${x.id}','price',this.value)" onkeydown="pmLvlNext(event,this)">
   <button type="button" class="lv-del" title="Remove level" onclick="pmLvlDel('${x.id}')">✕</button></div>`).join('');
 }
@@ -3411,14 +3416,15 @@ const LV_QUICK=[['PWVAH','PWVAH'],['PWPOC','PWPOC'],['PWVAL','PWVAL'],['wVAH','w
 function lvMenuHTML(){
   const p=pmGet(),have=new Set(pmLvls(p).map(x=>(x.name||'').trim().toLowerCase())),fon=new Set(lvFixOn(p).map(x=>x[0]));
   const fx=f=>{const [k,l,t]=LV_FIXED.find(x=>x[0]===f);return`<button type="button" class="lv-mi ${t}${fon.has(k)?' on':''}" onclick="lvPopClose();pmLvlFixAdd('${k}')"><i></i>${l}<span>${fon.has(k)?'✓':''}</span></button>`;};
-  const qk=(n,del)=>`<button type="button" class="lv-mi ${lvTag(n)}${have.has(n.toLowerCase())?' on':''}" onclick="lvPopClose();pmLvlQuick(this.dataset.n)" data-n="${esc(n)}"><i></i><b>${esc(n)}</b><span>${have.has(n.toLowerCase())?'✓':''}</span>${del?`<em title="Delete preset" onclick="event.stopPropagation();lvPresetDel(this.parentElement.dataset.n)">✕</em>`:''}</button>`;
+  const qk=(n,del)=>`<button type="button" class="lv-mi ${lvCls(n)}${have.has(n.toLowerCase())?' on':''}" onclick="lvPopClose();pmLvlQuick(this.dataset.n)" data-n="${esc(n)}"><i></i><b>${esc(n)}</b><span>${have.has(n.toLowerCase())?'✓':''}</span>${del?`<em title="Delete preset" onclick="event.stopPropagation();lvPresetDel(this.parentElement.dataset.n)">✕</em>`:''}</button>`;
   const grp=(t,items)=>`<div class="lv-mg"><small>${t}</small><div>${items}</div></div>`;
-  const mine=settings.lvPresets||[];
+  const mine=lvPresetList().map(x=>x.n);
   return grp('Yesterday',['vah','poc','val'].map(fx).join(''))+grp('Overnight',['onVah','onPoc','onVal'].map(fx).join(''))
     +grp('Previous week',['PWVAH','PWPOC','PWVAL'].map(n=>qk(n)).join(''))+grp('This week',['wVAH','wPOC','wVAL'].map(n=>qk(n)).join(''))
     +grp('Zones',`<button type="button" class="lv-mi val" onclick="lvPopClose();pmLvlZoneAdd('Supply')"><i></i>Supply<span></span></button><button type="button" class="lv-mi vah" onclick="lvPopClose();pmLvlZoneAdd('Demand')"><i></i>Demand<span></span></button>`)
     +grp('My presets',mine.map(n=>qk(n,true)).join('')+`<button type="button" class="lv-mi lv-new" title="Add a new preset level" onclick="lvPresetForm()">+</button>`)
-    +`<div class="lv-pf" id="lvPf" hidden><input type="text" maxlength="24" placeholder="New preset, e.g. ONH or Monthly VAH" onkeydown="if(event.key==='Enter')lvPresetAdd(this.value)"><button type="button" class="btn primary" onclick="lvPresetAdd(this.previousElementSibling.value)">Save</button></div>`
+    +`<div class="lv-pf" id="lvPf" hidden><input type="text" maxlength="24" placeholder="New preset, e.g. ONH or Monthly VAH" onkeydown="if(event.key==='Enter')lvPresetAdd(this.value)"><button type="button" class="btn primary" onclick="lvPresetAdd(this.previousElementSibling.value)">Save</button>
+      <div class="lv-pc">${[['vah','Green'],['poc','Yellow'],['val','Red'],['','None']].map(([c,l])=>`<button type="button" class="lv-mi ${c}${lvPfColor===c?' on':''}" onclick="lvPfColor='${c}';this.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))"><i></i>${l}</button>`).join('')}</div></div>`
     +`<button type="button" class="lv-mc" onclick="lvPopClose();pmLvlAdd()">✎ Custom level (today only)…</button>`;
 }
 function pmLvlMenu(btn){
@@ -3430,14 +3436,15 @@ function pmLvlMenu(btn){
   setTimeout(()=>{document.addEventListener('mousedown',lvPopOutside);document.addEventListener('keydown',lvPopEsc);},0);
 }
 // Your own preset levels: saved in settings, so they show in the menu every day
-function lvPresetForm(){const f=document.getElementById('lvPf');if(!f)return;f.hidden=false;f.querySelector('input').focus();}
+let lvPfColor='';
+function lvPresetForm(){lvPfColor='';document.querySelectorAll('#lvPf .lv-pc button').forEach((b,i)=>b.classList.toggle('on',i===3));const f=document.getElementById('lvPf');if(!f)return;f.hidden=false;f.querySelector('input').focus();}
 function lvPresetAdd(raw){
   const n=String(raw||'').trim();if(!n){toast('Type a name for the preset','error');return;}
-  const all=[...LV_FIXED.map(x=>x[1]),...LV_QUICK.map(x=>x[1]),'Supply','Demand',...(settings.lvPresets||[])].map(x=>x.toLowerCase());
+  const all=[...LV_FIXED.map(x=>x[1]),...LV_QUICK.map(x=>x[1]),'Supply','Demand',...lvPresetList().map(x=>x.n)].map(x=>x.toLowerCase());
   if(all.includes(n.toLowerCase())){toast('That level is already in the menu','error');return;}
-  settings.lvPresets=[...(settings.lvPresets||[]),n];rulesSave();lvMenuRefresh();toast(`Preset "${n}" saved`,'success');
+  settings.lvPresets=[...lvPresetList(),{n,c:lvPfColor}];rulesSave();lvMenuRefresh();pmLvlRender();toast(`Preset "${n}" saved`,'success');
 }
-function lvPresetDel(n){settings.lvPresets=(settings.lvPresets||[]).filter(x=>x!==n);if(!settings.lvPresets.length)delete settings.lvPresets;rulesSave();lvMenuRefresh();}
+function lvPresetDel(n){settings.lvPresets=lvPresetList().filter(x=>x.n!==n);if(!settings.lvPresets.length)delete settings.lvPresets;rulesSave();lvMenuRefresh();}
 function lvMenuRefresh(){const p=document.getElementById('lvPop');if(p)p.innerHTML=lvMenuHTML();}
 function lvPopOutside(e){const p=document.getElementById('lvPop');if(p&&!p.contains(e.target))lvPopClose();}
 function lvPopEsc(e){if(e.key==='Escape')lvPopClose();}
@@ -3745,27 +3752,23 @@ function pmRiskHTML(p){
       <div class="fg"><label>Daily target</label>${sel('targetPct','','Select %')}</div>
       <div class="fg"><label>Max losses</label>${num('maxTrades','e.g. 3')}</div>
       <div class="fg"><label>Instrument</label><select data-r="riskSym" onchange="pmSet('riskSym',this.value);pmRiskRender()">${syms.map(x=>`<option${x===sym?' selected':''}>${x}</option>`).join('')}</select></div>
-      <div class="fg"><label>Stop size (pts)</label>${num('stopPts','e.g. 6')}</div>
-      <div class="fg"><label>Add profit to risk</label><select onchange="pmSet('profitPct',this.value);pmRiskRender()">${['0','10','25','50','75','100'].map(v=>`<option value="${v}"${String(djProfitPct(p))===v?' selected':''}>${v}% of today's profit</option>`).join('')}</select></div>
     </div>
     <div class="pm-calc" id="pmRiskOut">${pmRiskOutHTML(p)}</div>
-    <div class="pm-meter" id="pmMeterOut">${pmMeterHTML(p)}</div>`;
+`;
 }
 function pmRiskNums(p){
   const acct=+p.acctSize||+settings.startingBalance||50000,lp=+p.lossPct||0,tp=+p.targetPct||0,n=Math.max(1,Math.floor(+p.maxTrades||1));
   const maxLoss=lp?acct*lp/100:(+p.maxLoss||0),target=tp?acct*tp/100:(+p.target||0);
-  const perTrade=maxLoss?maxLoss/n:0,pv=PT_VAL[p.riskSym||'ES']||50,stop=+p.stopPts||0;
+  const perTrade=maxLoss?maxLoss/n:0,pv=PT_VAL[p.riskSym||'ES']||50,stop=0; // stop size was removed from the plan
   const contracts=perTrade&&stop?Math.floor(perTrade/(stop*pv)+1e-9):null; // whole contracts, never above risk per attempt
   return{acct,maxLoss,target,perTrade,n,stop,pv,contracts,perTradeTarget:target?target/n:0};
 }
 function pmRiskOutHTML(p){
   const r=pmRiskNums(p),m=v=>v?fmoney(v):'—';
   const c=(l,v,col,sub)=>`<div class="pm-calc-c"><span>${l}</span><b${col?` style="color:${col}"`:''}>${v}</b>${sub?`<i>${sub}</i>`:''}</div>`;
-  const ctr=r.contracts==null?'—':r.contracts<1?'0':r.contracts;
   return c('Max loss today',m(r.maxLoss),'var(--red)',p.lossPct?`${p.lossPct}% of ${fmoney(r.acct)}`:'pick a %')
     +c('Daily target',m(r.target),'var(--green)',p.targetPct?`${p.targetPct}% of ${fmoney(r.acct)}`:'pick a %')
     +c('Risk per trade',m(r.perTrade),'',r.maxLoss?`${fmoney(r.maxLoss)} ÷ ${r.n} loss${r.n>1?'es':''}`:'')
-    +c('Max contracts',ctr,r.contracts===0?'var(--red)':'',pmCtrSub(p,r))
     +c('Target per trade',m(r.perTradeTarget),'',r.maxLoss&&r.target?`Target is ${(r.target/r.maxLoss).toFixed(1)}× max loss`:'');
 }
 function pmCtrSub(p,r){
