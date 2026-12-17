@@ -831,6 +831,12 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .lv-mi span{margin-left:auto;color:var(--lc);}
 .lv-mi:hover{border-color:var(--lc);background:color-mix(in srgb,var(--lc) 10%,transparent);}
 .lv-mi.on{border-color:var(--lc);background:color-mix(in srgb,var(--lc) 14%,transparent);}
+.lv-mi b{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lv-mi em{font-style:normal;font-size:10px;color:var(--text3);margin-left:2px;padding:2px;border-radius:4px;display:none;}
+.lv-mi:hover em{display:inline;}.lv-mi em:hover{color:var(--red);}
+.lv-new{justify-content:center;border-style:dashed;color:var(--accent);font-size:16px;}
+.lv-pf{display:flex;gap:6px;padding:2px 2px 6px;}.lv-pf[hidden]{display:none;}
+.lv-pf input{flex:1;min-width:0;height:32px;font-size:12px;}.lv-pf .btn{height:32px;font-size:12px;padding:0 12px;}
 .lv-mc{width:100%;height:34px;margin-top:4px;border-radius:8px;border:1px dashed var(--border2);background:none;color:var(--accent);font-family:var(--font-d);font-size:12.5px;font-weight:700;cursor:pointer;}
 .lv-mc:hover{border-color:var(--accent);}
 .lv-empty{font-size:12px;color:var(--text3);padding:10px;border:1px dashed var(--border2);border-radius:10px;}
@@ -3402,22 +3408,37 @@ function pmLvlsHTML(p){
 }
 const LV_QUICK=[['PWVAH','PWVAH'],['PWPOC','PWPOC'],['PWVAL','PWVAL'],['wVAH','wVAH'],['wPOC','wPOC'],['wVAL','wVAL']];
 // "+ Add level" dropdown: every preset level, grouped; ✓ = already on the list
-function pmLvlMenu(btn){
-  lvPopClose();const p=pmGet(),have=new Set(pmLvls(p).map(x=>(x.name||'').trim().toLowerCase())),fon=new Set(lvFixOn(p).map(x=>x[0]));
+function lvMenuHTML(){
+  const p=pmGet(),have=new Set(pmLvls(p).map(x=>(x.name||'').trim().toLowerCase())),fon=new Set(lvFixOn(p).map(x=>x[0]));
   const fx=f=>{const [k,l,t]=LV_FIXED.find(x=>x[0]===f);return`<button type="button" class="lv-mi ${t}${fon.has(k)?' on':''}" onclick="lvPopClose();pmLvlFixAdd('${k}')"><i></i>${l}<span>${fon.has(k)?'✓':''}</span></button>`;};
-  const qk=n=>`<button type="button" class="lv-mi ${lvTag(n)}${have.has(n.toLowerCase())?' on':''}" onclick="lvPopClose();pmLvlQuick('${n}')"><i></i>${n}<span>${have.has(n.toLowerCase())?'✓':''}</span></button>`;
+  const qk=(n,del)=>`<button type="button" class="lv-mi ${lvTag(n)}${have.has(n.toLowerCase())?' on':''}" onclick="lvPopClose();pmLvlQuick(this.dataset.n)" data-n="${esc(n)}"><i></i><b>${esc(n)}</b><span>${have.has(n.toLowerCase())?'✓':''}</span>${del?`<em title="Delete preset" onclick="event.stopPropagation();lvPresetDel(this.parentElement.dataset.n)">✕</em>`:''}</button>`;
   const grp=(t,items)=>`<div class="lv-mg"><small>${t}</small><div>${items}</div></div>`;
-  const pop=document.createElement('div');pop.id='lvPop';pop.className='lv-pop';
-  pop.innerHTML=grp('Yesterday',['vah','poc','val'].map(fx).join(''))+grp('Overnight',['onVah','onPoc','onVal'].map(fx).join(''))
-    +grp('Previous week',['PWVAH','PWPOC','PWVAL'].map(qk).join(''))+grp('This week',['wVAH','wPOC','wVAL'].map(qk).join(''))
+  const mine=settings.lvPresets||[];
+  return grp('Yesterday',['vah','poc','val'].map(fx).join(''))+grp('Overnight',['onVah','onPoc','onVal'].map(fx).join(''))
+    +grp('Previous week',['PWVAH','PWPOC','PWVAL'].map(n=>qk(n)).join(''))+grp('This week',['wVAH','wPOC','wVAL'].map(n=>qk(n)).join(''))
     +grp('Zones',`<button type="button" class="lv-mi val" onclick="lvPopClose();pmLvlZoneAdd('Supply')"><i></i>Supply<span></span></button><button type="button" class="lv-mi vah" onclick="lvPopClose();pmLvlZoneAdd('Demand')"><i></i>Demand<span></span></button>`)
-    +`<button type="button" class="lv-mc" onclick="lvPopClose();pmLvlAdd()">✎ Custom level…</button>`;
+    +grp('My presets',mine.map(n=>qk(n,true)).join('')+`<button type="button" class="lv-mi lv-new" title="Add a new preset level" onclick="lvPresetForm()">+</button>`)
+    +`<div class="lv-pf" id="lvPf" hidden><input type="text" maxlength="24" placeholder="New preset, e.g. ONH or Monthly VAH" onkeydown="if(event.key==='Enter')lvPresetAdd(this.value)"><button type="button" class="btn primary" onclick="lvPresetAdd(this.previousElementSibling.value)">Save</button></div>`
+    +`<button type="button" class="lv-mc" onclick="lvPopClose();pmLvlAdd()">✎ Custom level (today only)…</button>`;
+}
+function pmLvlMenu(btn){
+  lvPopClose();const pop=document.createElement('div');pop.id='lvPop';pop.className='lv-pop';pop.innerHTML=lvMenuHTML();
   document.body.appendChild(pop);
   const r=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
   pop.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
   pop.style.top=(r.bottom+6+h>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px';
   setTimeout(()=>{document.addEventListener('mousedown',lvPopOutside);document.addEventListener('keydown',lvPopEsc);},0);
 }
+// Your own preset levels: saved in settings, so they show in the menu every day
+function lvPresetForm(){const f=document.getElementById('lvPf');if(!f)return;f.hidden=false;f.querySelector('input').focus();}
+function lvPresetAdd(raw){
+  const n=String(raw||'').trim();if(!n){toast('Type a name for the preset','error');return;}
+  const all=[...LV_FIXED.map(x=>x[1]),...LV_QUICK.map(x=>x[1]),'Supply','Demand',...(settings.lvPresets||[])].map(x=>x.toLowerCase());
+  if(all.includes(n.toLowerCase())){toast('That level is already in the menu','error');return;}
+  settings.lvPresets=[...(settings.lvPresets||[]),n];rulesSave();lvMenuRefresh();toast(`Preset "${n}" saved`,'success');
+}
+function lvPresetDel(n){settings.lvPresets=(settings.lvPresets||[]).filter(x=>x!==n);if(!settings.lvPresets.length)delete settings.lvPresets;rulesSave();lvMenuRefresh();}
+function lvMenuRefresh(){const p=document.getElementById('lvPop');if(p)p.innerHTML=lvMenuHTML();}
 function lvPopOutside(e){const p=document.getElementById('lvPop');if(p&&!p.contains(e.target))lvPopClose();}
 function lvPopEsc(e){if(e.key==='Escape')lvPopClose();}
 function lvPopClose(){document.getElementById('lvPop')?.remove();document.removeEventListener('mousedown',lvPopOutside);document.removeEventListener('keydown',lvPopEsc);}
