@@ -801,7 +801,7 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .pm-3col{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px;}
 .pm-3col .pm-rate span{width:auto;min-width:42px;}
 .lv-list{display:flex;flex-direction:column;gap:6px;}
-.lv-row{display:grid;grid-template-columns:46px 1fr 120px 30px;gap:6px;align-items:center;}
+.lv-row{display:grid;grid-template-columns:96px 1fr 30px;gap:6px;align-items:center;}
 .lv-n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--accent);background:rgba(108,93,211,.12);}
 .lv-row input{min-width:0;}.lv-px{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;}
 .lv-del{height:32px;border:1px solid var(--border2);background:transparent;border-radius:8px;color:var(--text3);cursor:pointer;}
@@ -814,11 +814,11 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .va-note{font-size:12px;color:var(--text3);margin-top:6px;line-height:1.4;}
 .lv-grp{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);margin:12px 0 6px;}
 .pm-h+.lv-grp{margin-top:0;}
-.lv-row.fixed{grid-template-columns:46px 1fr 120px 30px;}
-.lv-tag{height:22px;border-radius:6px;display:grid;place-items:center;font-size:10px;font-weight:800;letter-spacing:.3px;}
-.lv-tag.other{background:var(--border);color:var(--text2);}
-.lv-tag.vah{background:var(--red-dim);color:var(--red);}.lv-tag.poc{background:var(--accent-soft);color:var(--accent);}.lv-tag.val{background:var(--green-dim);color:var(--green);}
-.lv-lbl{font-size:13px;color:var(--text);}
+.lv-tag{height:32px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800;letter-spacing:.3px;}
+.lv-tag.vah,.lv-name.vah{background:var(--green-dim);color:var(--green);}
+.lv-tag.poc,.lv-name.poc{background:var(--yellow-dim);color:var(--yellow);}
+.lv-tag.val,.lv-name.val{background:var(--red-dim);color:var(--red);}
+.lv-name.vah,.lv-name.poc,.lv-name.val{font-weight:800;border-color:currentColor;}
 #pmLvls:empty{display:none;}
 .lv-quick{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
 .lv-chip{height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-family:var(--font-d);font-size:12px;font-weight:700;cursor:pointer;}
@@ -3360,28 +3360,28 @@ function pmNewsToNotes(btn){
   toast(add.length?`Moved ${add.length} line${add.length>1?'s':''} into Day notes`:'Already in your Day notes','success');
 }
 // Price vs previous day's value area (key levels card)
-const VA_POS=[['above','Above PDVAH','bull','Price is above yesterday\'s value. Buyers are in control.'],['inside','Inside value','neu','Price is between PDVAH and PDVAL. Expect rotation inside the range.'],['below','Below PDVAL','bear','Price is below yesterday\'s value. Sellers are in control.']];
+const VA_POS=[['above','Above yVAH','bull','Price is above yesterday\'s value. Buyers are in control.'],['inside','Inside value','neu','Price is between yVAH and yVAL. Expect rotation inside the range.'],['below','Below yVAL','bear','Price is below yesterday\'s value. Sellers are in control.']];
 function pmVaPosHTML(p){
   const cur=VA_POS.find(x=>x[0]===p.vaPos),num=v=>ctxNum(v),y={above:12,inside:50,below:88}[p.vaPos];
   const bar=`<svg viewBox="0 0 64 100" class="va-bar"><rect x="14" y="30" width="36" height="40" rx="4" fill="var(--accent)" opacity=".15"/>
-    <line x1="10" y1="30" x2="54" y2="30" stroke="var(--red)" stroke-width="2"/><line x1="10" y1="70" x2="54" y2="70" stroke="var(--green)" stroke-width="2"/>
+    <line x1="10" y1="30" x2="54" y2="30" stroke="var(--green)" stroke-width="2"/><line x1="10" y1="70" x2="54" y2="70" stroke="var(--red)" stroke-width="2"/>
     ${y!=null?`<circle cx="32" cy="${y}" r="7" fill="${p.vaPos==='above'?'var(--green)':p.vaPos==='below'?'var(--red)':'var(--accent)'}" stroke="var(--surface)" stroke-width="2"/>`:''}</svg>`;
   return`${bar}<div class="va-side"><div class="pm-seg">${VA_POS.map(([v,l,c])=>`<button type="button" data-v="${v}" class="${c}${p.vaPos===v?' on':''}" onclick="pmVaPick('${v}')">${l}</button>`).join('')}</div>
-    <div class="va-note">${cur?cur[3]:`Pick where price is trading vs PDVAH${num(p.vah)?' ('+num(p.vah)+')':''} and PDVAL${num(p.val)?' ('+num(p.val)+')':''}.`}</div></div>`;
+    <div class="va-note">${cur?cur[3]:`Pick where price is trading vs yVAH${num(p.vah)?' ('+num(p.vah)+')':''} and yVAL${num(p.val)?' ('+num(p.val)+')':''}.`}</div></div>`;
 }
 function pmVaPick(v){const p=pmGet();p.vaPos=p.vaPos===v?'':v;p.updated=new Date().toISOString();saveDayData();setDayStatus();const el=document.getElementById('pmVaPos');if(el)el.innerHTML=pmVaPosHTML(p);pmCtxAuto();}
-const LV_FIXED=[['Previous day value area',[['vah','Prev. day VAH','vah'],['poc','Prev. day POC','poc'],['val','Prev. day VAL','val']]],
-  ['Overnight value area',[['onVah','Overnight VAH','vah'],['onPoc','Overnight POC','poc'],['onVal','Overnight VAL','val']]]];
+const LV_FIXED=[['Previous day value area',[['vah','yVAH','vah'],['poc','yPOC','poc'],['val','yVAL','val']]],
+  ['Overnight value area',[['onVah','OVAH','vah'],['onPoc','OPOC','poc'],['onVal','OVAL','val']]]];
 // Enter in a price box jumps to the next price box
 function pmLvlNext(e,el){if(e.key!=='Enter')return;e.preventDefault();const all=[...document.querySelectorAll('.lv-px')],n=all[all.indexOf(el)+1];if(n)n.focus();else pmLvlAdd();}
 function pmLvls(p){return Array.isArray(p.lvls)?p.lvls:[];}
 function pmLvlsOwn(p){if(!Array.isArray(p.lvls))p.lvls=[];return p.lvls;}
-function lvTag(name){const n=(name||'').toLowerCase();return /vah|value area high/.test(n)?'vah':/poc/.test(n)?'poc':/val\b|value area low/.test(n)?'val':'';}
-function pmLvlsHTML(p){return pmLvls(p).map((x,i)=>{const t=lvTag(x.name);return`<div class="lv-row" data-id="${x.id}"><span class="lv-tag ${t||'other'}">${t?t.toUpperCase():i+1}</span>
-  <input class="lv-name" value="${esc(x.name||'')}" placeholder="e.g. Prev. week VAH" oninput="pmLvlSet('${x.id}','name',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.focus()}">
+function lvTag(name){const n=(name||'').toLowerCase(),tok=n.split(/[^a-z]+/),has=k=>tok.some(t=>new RegExp('^[a-z]{0,3}'+k+'$').test(t));return has('vah')||/value area high/.test(n)?'vah':has('poc')?'poc':has('val')||/value area low/.test(n)?'val':'';}
+function pmLvlsHTML(p){return pmLvls(p).map(x=>`<div class="lv-row" data-id="${x.id}">
+  <input class="lv-name ${lvTag(x.name)}" value="${esc(x.name||'')}" placeholder="e.g. PWVAH" oninput="pmLvlSet('${x.id}','name',this.value);this.className='lv-name '+lvTag(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.focus()}">
   <input class="lv-px" type="number" inputmode="decimal" step="any" value="${esc(x.price??'')}" placeholder="Price" oninput="pmLvlSet('${x.id}','price',this.value)" onkeydown="pmLvlNext(event,this)">
-  <button type="button" class="lv-del" title="Remove level" onclick="pmLvlDel('${x.id}')">✕</button></div>`;}).join('');}
-const LV_QUICK=[['PWVAH','Prev. week VAH'],['PWPOC','Prev. week POC'],['PWVAL','Prev. week VAL'],['WVAH','This week VAH'],['WPOC','This week POC'],['WVAL','This week VAL']];
+  <button type="button" class="lv-del" title="Remove level" onclick="pmLvlDel('${x.id}')">✕</button></div>`).join('');}
+const LV_QUICK=[['PWVAH','PWVAH'],['PWPOC','PWPOC'],['PWVAL','PWVAL'],['wVAH','wVAH'],['wPOC','wPOC'],['wVAL','wVAL']];
 function pmLvlQuickHTML(p){const have=new Set(pmLvls(p).map(x=>(x.name||'').trim().toLowerCase()));
   return LV_QUICK.map(([s,n])=>`<button type="button" class="lv-chip${have.has(n.toLowerCase())?' on':''}" title="${n}" onclick="pmLvlQuick('${n}')">${have.has(n.toLowerCase())?'✓':'+'} ${s}</button>`).join('');}
 function pmLvlQuick(name){
@@ -3420,9 +3420,9 @@ function ctxSVG(k,p){
   const dot=(x,y,c,t,dy)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="${c}"/><text x="${x}" y="${y+dy}" fill="${c}" font-size="8.5" font-weight="800" text-anchor="middle">${t}</text>`;
   if(k==='fade')return`<svg viewBox="0 0 240 120" class="ctx-svg">
     <rect x="8" y="26" width="224" height="66" rx="4" fill="var(--accent)" opacity=".07"/>
-    <line x1="8" y1="26" x2="232" y2="26" stroke="var(--red)" stroke-width="1.5"/><line x1="8" y1="92" x2="232" y2="92" stroke="var(--green)" stroke-width="1.5"/>
-    <line x1="8" y1="59" x2="232" y2="59" stroke="var(--text3)" stroke-dasharray="4 4"/>
-    ${lbl('VAH',vah,10,20,'var(--red)')}${lbl('VAL',val,10,106,'var(--green)')}${lbl('POC',poc,230,71,'var(--text3)',1)}
+    <line x1="8" y1="26" x2="232" y2="26" stroke="var(--green)" stroke-width="1.5"/><line x1="8" y1="92" x2="232" y2="92" stroke="var(--red)" stroke-width="1.5"/>
+    <line x1="8" y1="59" x2="232" y2="59" stroke="var(--yellow)" stroke-dasharray="4 4"/>
+    ${lbl('yVAH',vah,10,20,'var(--green)')}${lbl('yVAL',val,10,106,'var(--red)')}${lbl('yPOC',poc,230,71,'var(--yellow)',1)}
     <polyline points="14,59 44,30 80,88 116,30 152,88 188,30 222,59" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/>
     ${[44,116,188].map(x=>dot(x,30,'var(--red)','SELL',14)).join('')}
     ${[80,152].map(x=>dot(x,88,'var(--green)','BUY',-8)).join('')}
@@ -3433,7 +3433,7 @@ function ctxSVG(k,p){
   return`<svg viewBox="0 0 240 120" class="ctx-svg">
     <defs><marker id="ctxA${k}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker></defs>
     <line x1="8" y1="${lvY}" x2="232" y2="${lvY}" stroke="var(--text3)" stroke-dasharray="4 4"/>
-    ${lbl(up?'VAH':'VAL',up?vah:val,150,up?lvY+13:lvY-5,'var(--text3)')}
+    ${lbl(up?'yVAH':'yVAL',up?vah:val,150,up?lvY+13:lvY-5,up?'var(--green)':'var(--red)')}
     <polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ctxA${k})"/>
     ${[[72,86],[132,64],[192,40]].map(([x,y])=>dot(x,f(y),c,up?'BUY':'SELL',up?14:-8)).join('')}
   </svg>`;
@@ -3466,7 +3466,7 @@ function ctxCalc(p){
   return{cond:Math.abs(d)>=need?(d>0?'imbUp':'imbDown'):'balance',d,need,vx};
 }
 function pmCtxCalcHTML(p){
-  const c=ctxCalc(p),va={above:'Above PDVAH',inside:'Inside value',below:'Below PDVAL'}[p.vaPos];
+  const c=ctxCalc(p),va={above:'Above yVAH',inside:'Inside value',below:'Below yVAL'}[p.vaPos];
   const chip=(l,v,cls)=>`<span class="ctx-in${v?'':' miss'}${cls?' '+cls:''}">${l}: <b>${v||'not set'}</b></span>`;
   const ins=`<div class="ctx-ins">${chip('Value area',va,p.vaPos==='above'?'bull':p.vaPos==='below'?'bear':'')}${chip('Close',p.vsClose==='above'?'▲ Above':p.vsClose==='below'?'▼ Below':'',p.vsClose==='above'?'bull':p.vsClose==='below'?'bear':'')}${chip('VIX',c?.vx?c.vx[1]:VIX_REG.find(x=>x[0]===p.vix)?.[1],'')}</div>`;
   if(!c)return`${ins}<div class="ctx-res miss">Pick <b>Where is price now?</b> to calculate the condition.</div>`;
@@ -3770,7 +3770,7 @@ function planViewHTML(key){
       </div>
       <div class="pm-card">
         <div class="pm-h"><span class="n">3</span>Key levels</div>
-        ${LV_FIXED.map(([g,rows])=>`<div class="lv-grp">${g}</div><div class="lv-list">${rows.map(([f,l,t])=>`<div class="lv-row fixed"><span class="lv-tag ${t}">${t.toUpperCase()}</span><span class="lv-lbl">${l}</span>
+        ${LV_FIXED.map(([g,rows])=>`<div class="lv-grp">${g}</div><div class="lv-list">${rows.map(([f,l,t])=>`<div class="lv-row fixed"><span class="lv-tag ${t}">${l}</span>
           <input class="lv-px" type="number" inputmode="decimal" step="any" data-f="${f}" value="${esc(p[f]??'')}" placeholder="Price" oninput="pmSet('${f}',this.value)" onkeydown="pmLvlNext(event,this)"><span></span></div>`).join('')}</div>`).join('')}
         <div class="lv-grp">More levels</div>
         <div class="lv-list" id="pmLvls">${pmLvlsHTML(p)}</div>
