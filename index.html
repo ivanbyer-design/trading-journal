@@ -807,6 +807,10 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .lv-del{height:32px;border:1px solid var(--border2);background:transparent;border-radius:8px;color:var(--text3);cursor:pointer;}
 .lv-del:hover{color:var(--red);border-color:var(--red);}
 .lv-add{margin-top:8px;}
+.px-in{height:38px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;}
+.close-row{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center;}
+.close-row .px-in{font-size:13px;}
+@media(max-width:600px){.close-row{grid-template-columns:1fr;}}
 .va-pos{display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:10px;padding:8px 12px 8px 6px;margin-bottom:12px;}
 .va-bar{width:44px;height:68px;flex-shrink:0;}
 .va-side{flex:1;min-width:0;}
@@ -3369,6 +3373,22 @@ function pmVaPosHTML(p){
   return`${bar}<div class="va-side"><div class="pm-seg">${VA_POS.map(([v,l,c])=>`<button type="button" data-v="${v}" class="${c}${p.vaPos===v?' on':''}" onclick="pmVaPick('${v}')">${l}</button>`).join('')}</div>
     <div class="va-note">${cur?cur[3]:`Pick where price is trading vs yVAH${num(p.vah)?' ('+num(p.vah)+')':''} and yVAL${num(p.val)?' ('+num(p.val)+')':''}.`}</div></div>`;
 }
+// Current price → picks "Where is price now?" (needs yVAH + yVAL) and above / below yesterday's close (needs the close)
+function ctxNumV(v){const n=parseFloat(String(v??'').replace(/,/g,''));return n>0?n:0;}
+function pmCloseNote(p){
+  const px=ctxNumV(p.curPx),yc=ctxNumV(p.yClose);if(!px||!yc)return'Type the current price and yesterday\'s close to pick this for you.';
+  const d=+(px-yc).toFixed(2);return d===0?'Price is right at yesterday\'s close.':`<b style="color:${d>0?'var(--green)':'var(--red)'}">${Math.abs(d).toLocaleString('en-US')} pts ${d>0?'above':'below'}</b> yesterday's close.`;
+}
+function pmPxAuto(){
+  const p=pmGet(),px=ctxNumV(p.curPx),vah=ctxNumV(p.vah),val=ctxNumV(p.val),yc=ctxNumV(p.yClose);let ch=false;
+  if(px&&vah&&val){const v=px>vah?'above':px<val?'below':'inside';if(p.vaPos!==v){p.vaPos=v;ch=true;}}
+  if(px&&yc&&px!==yc){const v=px>yc?'above':'below';if(p.vsClose!==v){p.vsClose=v;ch=true;}}
+  if(ch){p.updated=new Date().toISOString();saveDayData();setDayStatus();}
+  const va=document.getElementById('pmVaPos');if(va)va.innerHTML=pmVaPosHTML(p);
+  document.querySelectorAll('#pmCloseSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===p.vsClose));
+  const n=document.getElementById('pmCloseNote');if(n)n.innerHTML=pmCloseNote(p);
+  pmCtxAuto();
+}
 function pmVaPick(v){const p=pmGet();p.vaPos=p.vaPos===v?'':v;p.updated=new Date().toISOString();saveDayData();setDayStatus();const el=document.getElementById('pmVaPos');if(el)el.innerHTML=pmVaPosHTML(p);pmCtxAuto();}
 const LV_FIXED=[['Previous day value area',[['vah','yVAH','vah'],['poc','yPOC','poc'],['val','yVAL','val']]],
   ['Overnight value area',[['onVah','OVAH','vah'],['onPoc','OPOC','poc'],['onVal','OVAL','val']]]];
@@ -3396,7 +3416,7 @@ function pmLvlDel(id){const p=pmGet();p.lvls=pmLvlsOwn(p).filter(x=>x.id!==id);i
 
 /* ── Premarket plan view ── */
 function pmGet(){const k=selectedDay;if(!premarket[k])premarket[k]={};return premarket[k];}
-function pmSet(field,val){queueDaySave(()=>{const p=pmGet();p[field]=val;p.updated=new Date().toISOString();});if(field==='vah'||field==='val'||field==='poc'){pmCtxRender();const el=document.getElementById('pmVaPos');if(el&&!pmGet().vaPos)el.innerHTML=pmVaPosHTML(pmGet());}}
+function pmSet(field,val){queueDaySave(()=>{const p=pmGet();p[field]=val;p.updated=new Date().toISOString();});if((field==='vah'||field==='val')&&ctxNumV(pmGet().curPx)){pmPxAuto();return;}if(field==='vah'||field==='val'||field==='poc'){pmCtxRender();const el=document.getElementById('pmVaPos');if(el&&!pmGet().vaPos)el.innerHTML=pmVaPosHTML(pmGet());}}
 function pmPick(field,val,btn){
   const p=pmGet();p[field]=p[field]===val?'':val;p.updated=new Date().toISOString();saveDayData();
   btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(p[field])));
@@ -3760,8 +3780,12 @@ function planViewHTML(key){
       <div class="pm-card full">
         <div class="pm-h"><span class="n">2</span>Market context</div>
         <div class="pm-2col">
-          <div class="fg"><label>Where is price now?</label><div class="va-pos" id="pmVaPos">${pmVaPosHTML(p)}</div>
-            <label>Price vs yesterday's close</label>${seg('vsClose',[['above','▲ Above','bull'],['below','▼ Below','bear']]).replace(/onclick="pmPick\('vsClose','([^']+)',this\)"/g,`onclick="pmPick('vsClose','$1',this);pmCtxAuto()"`)}
+          <div class="fg"><label>Current price</label><input class="px-in" type="number" inputmode="decimal" step="any" value="${esc(p.curPx??'')}" placeholder="e.g. 21452.25" oninput="pmSet('curPx',this.value);pmPxAuto()">
+            <label style="margin-top:10px">Where is price now?</label><div class="va-pos" id="pmVaPos">${pmVaPosHTML(p)}</div>
+            <label>Price vs yesterday's close</label>
+            <div class="close-row"><input class="px-in" type="number" inputmode="decimal" step="any" value="${esc(p.yClose??'')}" placeholder="Yesterday's close" oninput="pmSet('yClose',this.value);pmPxAuto()">
+              <div id="pmCloseSeg">${seg('vsClose',[['above','▲ Above','bull'],['below','▼ Below','bear']]).replace(/onclick="pmPick\('vsClose','([^']+)',this\)"/g,`onclick="pmPick('vsClose','$1',this);pmCtxAuto()"`)}</div></div>
+            <div class="va-note" id="pmCloseNote">${pmCloseNote(p)}</div>
             <label style="margin-top:12px">VIX regime</label>${seg('vix',VIX_REG.map(([v,l])=>[v,l,'neu'])).replace(/onclick="pmPick\('vix','([^']+)',this\)"/g,`onclick="pmPick('vix','$1',this);pmCtxAuto()"`)}
             <label style="margin-top:12px">Condition</label><div id="pmCondSeg">${seg('condition',[['balance','Balanced','neu'],['imbUp','Imbalanced up','bull'],['imbDown','Imbalanced down','bear']]).replace(/onclick="pmPick\('condition','([^']+)',this\)"/g,`onclick="pmPick('condition','$1',this);pmCtxRender()"`)}</div>
             <div style="margin-top:10px">${ta('conditionWhy','Why? e.g. Opened inside yesterday\'s value, rotating between VAH and VAL',3)}</div></div>
