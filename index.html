@@ -884,6 +884,21 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .dj-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0;}
 .dj-grid .full{grid-column:1/-1;}
 .dj-sub{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text3);margin:4px 0 6px;font-family:var(--font-d);}
+.djp-play{margin-top:4px;}
+.djp-play>span{width:40px!important;height:40px!important;font-size:20px!important;border-radius:10px!important;}
+.djp-play b{font-size:17px!important;}
+.djp-none{padding:12px 14px;border:1px dashed var(--border2);border-radius:10px;font-size:12.5px;color:var(--text3);}
+.djp-ctx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.djt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px;}
+.djt{--c:var(--accent);display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;border:1px solid color-mix(in srgb,var(--c) 35%,var(--border));background:color-mix(in srgb,var(--c) 7%,transparent);min-width:0;font-family:var(--font-d);}
+.djt.red{--c:var(--red);}.djt.green{--c:var(--green);}
+.djt-ic{width:34px;height:34px;border-radius:9px;background:var(--c);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;flex-shrink:0;}
+.djt>div{min-width:0;}
+.djt small{display:block;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);}
+.djt b{display:block;font-size:19px;font-weight:900;color:var(--c);line-height:1.2;white-space:nowrap;}
+.djt.acc b{color:var(--text);}
+.djt i{display:flex;align-items:center;gap:5px;font-style:normal;font-size:11px;color:var(--text3);margin-top:1px;}
+.djt-pips{display:inline-flex;gap:3px;}.djt-pips em{width:9px;height:9px;border-radius:50%;background:var(--green);}.djt-pips em.used{background:var(--red);}
 .dj-kvs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;}
 .dj-kv{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 9px;display:flex;flex-direction:column;font-family:var(--font-d);min-width:0;}
 .dj-kv span{font-size:10.5px;color:var(--text3);}
@@ -969,6 +984,10 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .qs:hover{border-color:var(--accent);}
 .qs span{font-size:10.5px;font-weight:700;color:var(--text3);}
 .qs b{font-size:20px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;}
+.qs b small{font-size:10px;font-weight:700;color:var(--text3);margin-left:2px;}
+.qs{position:relative;}.qs-del{position:absolute;top:1px;right:5px;font-size:13px;color:var(--text3);cursor:pointer;display:none;}.qs.own:hover .qs-del{display:block;}
+.qs-add{border-style:dashed;color:var(--accent);}.qs-add b{color:var(--accent);}
+.qs-add input{width:100%;min-width:0;text-align:center;font-size:15px;font-weight:800;border:none;background:transparent;color:var(--text);padding:2px 0;outline:none;}
 .qs i{font-style:normal;font-size:9.5px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
 .qs.on{border-color:var(--accent);background:rgba(108,93,211,.18);box-shadow:0 0 0 1px var(--accent) inset;}
 .qs.m b{color:#f5a524;} .qs.x b{color:var(--red);} .qs.x{opacity:.7;}
@@ -2959,19 +2978,32 @@ function noteViewHTML(key){
 /* ── Daily journal tools: plan overview, strategy checklist, position size calculator ── */
 function djGet(key,create){if(!noteCharts[key]&&create)noteCharts[key]={};return noteCharts[key]||{};}
 function djOverviewHTML(key){
-  const p=premarket[key]||{},r=pmRiskNums(p),m=v=>v?fmoney(v):'—';
+  const p=premarket[key]||{},r=pmRiskNums(p),m=v=>v?fmoney(v,0):'—';
   const go=`<a href="#" class="dj-link" onclick="event.preventDefault();setDayView('plan')">`;
-  const COND={balance:['Balanced','neu'],imbUp:['Imbalanced up','bull'],imbDown:['Imbalanced down','bear']};
-  const chip=(o,v)=>o[v]?`<span class="dj-chip ${o[v][1]}">${o[v][0]}</span>`:'<span class="dj-chip">Not set</span>';
-  const row=(l,v,c)=>`<div class="dj-kv"><span>${l}</span><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
-  return`<div class="pm-h">Today's plan</div>
-    <div class="dj-sub">Risk plan</div>
-    <div class="dj-kvs">${row('Max loss',m(r.maxLoss),'var(--red)')}${row('Daily target',m(r.target),'var(--green)')}${row('Max losses',p.maxTrades||'—')}
-      ${row(p.riskSplit&&p.riskSplit!=='even'?'1st trade risk':'Risk / trade',m(r.perTrade))}${p.riskMode?row('Risk type',p.riskMode==='static'?'Static':'Dynamic'):''}${p.riskMode==='static'?row('Stop',r.stop?`${r.stop} pts`:'—')+row('Size',r.contracts!=null?`${r.contracts} ${p.riskSym||'ES'}`:'—'):''}</div>
-    ${djScenHTML(p,r,key)}
-    <div class="dj-sub">Market context</div>
-    <div class="dj-bias"><div><span>Condition</span>${chip(COND,p.condition)}</div><div><span>Playbook</span>${CTX_PLAY[p.condition]?`<span class="dj-chip ${COND[p.condition][1]}">${CTX_PLAY[p.condition].ic} ${CTX_PLAY[p.condition].t}</span>`:'<span class="dj-chip">Not set</span>'}</div>${p.vix?`<div><span>VIX</span><span class="dj-chip">${VIX_REG.find(x=>x[0]===p.vix)?.[1]||''}</span></div>`:''}${p.vaPos?`<div><span>Vs value area</span><span class="dj-chip ${VA_POS.find(x=>x[0]===p.vaPos)[2]}">${VA_POS.find(x=>x[0]===p.vaPos)[1]}</span></div>`:''}${p.vsClose?`<div><span>Vs yesterday's close</span><span class="dj-chip ${p.vsClose==='above'?'bull':'bear'}">${p.vsClose==='above'?'▲ Above':'▼ Below'}</span></div>`:''}</div>
+  const pl=CTX_PLAY[p.condition],cn=pl&&ctxCloseNote(p),vx=VIX_REG.find(x=>x[0]===p.vix);
+  const COND={balance:'Balanced',imbUp:'Imbalanced up',imbDown:'Imbalanced down'};
+  const lv=r.maxLoss?dayLive(key,r):null,n=+r.n||+p.maxTrades||0,used=lv?Math.max(0,n-lv.lossesLeft):0;
+  const tile=(cls,ic,l,v,sub)=>`<div class="djt ${cls}"><span class="djt-ic">${ic}</span><div><small>${l}</small><b>${v}</b>${sub?`<i>${sub}</i>`:''}</div></div>`;
+  const pips=n?`<span class="djt-pips">${Array.from({length:n},(_,k)=>`<em class="${k<used?'used':''}"></em>`).join('')}</span>`:'';
+  const play=pl?`<div class="dsp-pb ${pl.k} djp-play"><span>${pl.ic}</span><div><small>Today's playbook</small><b>${pl.t}</b><p>${pl.d}</p>${cn?`<p class="dsp-cn ${cn[0]}">${cn[0]==='ok'?'✓':cn[0]==='warn'?'⚠':'↕'} ${cn[1]}</p>`:''}</div></div>`
+    :`<div class="djp-none">No market condition set yet. ${go}Set it in the premarket plan →</a></div>`;
+  const ctx=[COND[p.condition]&&`<span class="dj-chip ${pl?{long:'bull',short:'bear',fade:'neu'}[pl.k]:''}">${COND[p.condition]}</span>`,
+    p.vaPos&&`<span class="dj-chip">${{above:'Above yVAH',inside:'Inside value',below:'Below yVAL'}[p.vaPos]}</span>`,
+    p.vsClose&&`<span class="dj-chip ${p.vsClose==='above'?'bull':'bear'}">${p.vsClose==='above'?'▲ Above':'▼ Below'} y-close</span>`,
+    vx&&`<span class="dj-chip">VIX ${vx[1]}</span>`].filter(Boolean).join('');
+  return`<div class="pm-h" style="display:flex;justify-content:space-between;align-items:center">Today's plan ${pmHasContent(p)?`${go}Edit plan →</a>`:''}</div>
+    ${play}${ctx?`<div class="djp-ctx">${ctx}</div>`:''}
     ${p.conditionWhy||p.biasWhy?`<div class="dj-why">${esc(p.conditionWhy||p.biasWhy)}</div>`:''}
+    <div class="dj-sub" style="margin-top:14px">Risk plan</div>
+    <div class="djt-grid">
+      ${tile('red','⛔','Max loss',m(r.maxLoss),lv?`${fmoney(lv.lossLeft,0)} left`:'')}
+      ${tile('green','🎯','Daily target',m(r.target),lv&&r.target?`${fmoney(lv.targetLeft,0)} to go`:'')}
+      ${tile('acc','✕','Max losses',n||'—',n?pips+` ${n-used} left`:'')}
+      ${tile('acc','$',p.riskSplit&&p.riskSplit!=='even'?'1st trade risk':'Risk / trade',m(r.perTrade),p.riskMode?(p.riskMode==='static'?'Static':'Dynamic'):'')}
+      ${p.riskMode==='static'?tile('acc','↕','Stop',r.stop?`${r.stop} pts`:'—','')+tile('acc','#','Size',r.contracts!=null?`${r.contracts} ${p.riskSym||'ES'}`:'—',''):''}
+    </div>
+    ${lv?djGoalHTML(r,lv):''}
+    ${djScenHTML(p,r,key)}
     ${pmHasContent(p)?'':`<div class="pm-meter-note" style="margin-top:8px">No premarket plan yet. ${go}Fill it in →</a></div>`}
     ${p.stopRule?`<div class="dj-why" style="margin-top:6px"><b>Stop rule:</b> ${esc(p.stopRule)}</div>`:''}`;
 }
@@ -3219,24 +3251,32 @@ function djStructOutHTML(st){
 function djStep(d){const st=djState(selectedDay);djPos.stop=String(Math.max(st.tick,Math.round((st.stop+d)/st.tick)*st.tick).toFixed(2));djRender('djPos',djPosHTML);}
 // Quick size table: every common stop with its contract count already worked out from the current allowed risk.
 // Eyeball the stop on the chart, tap the matching button. Updates after every logged result.
-const DJ_QS=Array.from({length:20},(_,i)=>1+i*.5);
+const DJ_QS=[1,2,3,4,5,6,7,8,9,10];
+function djQsCustom(){return(settings.djQsCustom||[]).filter(x=>isFinite(x)&&x>0&&!DJ_QS.includes(x)).sort((a,b)=>a-b);}
 function djQuickHTML(st){
   const{sym,pv,risk,pace,stop}=st;
   if(!risk)return'<div class="pm-meter-note" style="grid-column:1/-1">Set a max loss % in the premarket plan to see sizes.</div>';
-  const ms=MICRO[sym];
-  return DJ_QS.map(s=>{
+  const ms=MICRO[sym],cus=djQsCustom();
+  const btn=(s,own)=>{
     const c=djCt(s*pv,risk,pace).ct,mc=!c&&ms?djCt(s*PT_VAL[ms],risk,pace).ct:0,on=Math.abs(s-stop)<1e-9;
-    const cls=c?'':mc?' m':' x',sub=c?`${sym} · ${fmoney(c*s*pv,0)}`:mc?`${ms} only`:'skip';
-    return`<button class="qs${on?' on':''}${cls}" onclick="djQuick(${s})" title="${s}-pt stop: ${c?`${c} ${sym} risks ${fmoney(c*s*pv)}`:mc?`no ${sym} fits · ${mc} ${ms} risks ${fmoney(mc*s*PT_VAL[ms])}`:'nothing fits the allowed risk'}"><span>${s} pts</span><b>${c||mc||'—'}</b><i>${sub}</i></button>`;
-  }).join('');
+    const cls=c?'':mc?' m':' x',sub=c?`${c} ${sym} · ${fmoney(c*s*pv,0)}`:mc?`${mc} ${ms} only`:'too wide';
+    return`<button class="qs${on?' on':''}${cls}${own?' own':''}" onclick="djQuick(${s})" title="${s}-pt stop: ${c?`${c} ${sym} risks ${fmoney(c*s*pv)}`:mc?`no ${sym} fits · ${mc} ${ms} risks ${fmoney(mc*s*PT_VAL[ms])}`:'nothing fits the allowed risk'}"><b>${s}<small>pts</small></b><i>${sub}</i>${own?`<a class="qs-del" title="Remove" onclick="event.stopPropagation();djQsDel(${s})">×</a>`:''}</button>`;
+  };
+  const add=djPos.qsAdd?`<div class="qs qs-add on"><input type="number" min="0.25" step="0.25" inputmode="decimal" placeholder="pts" autofocus onkeydown="if(event.key==='Enter')djQsAdd(this.value);if(event.key==='Escape'){djPos.qsAdd=0;djChipSync();}" onblur="setTimeout(()=>{if(djPos.qsAdd){djPos.qsAdd=0;djChipSync();}},150)"><i>Enter to add</i></div>`
+    :`<button class="qs qs-add" onclick="djPos.qsAdd=1;djChipSync();document.querySelector('#djQS .qs-add input')?.focus()"><b>+</b><i>Custom</i></button>`;
+  return DJ_QS.map(s=>btn(s)).join('')+cus.map(s=>btn(s,1)).join('')+add;
 }
+function djQsAdd(v){const n=Math.round(parseFloat(v)*4)/4;djPos.qsAdd=0;if(!(n>0)){djChipSync();return;}
+  if(!DJ_QS.includes(n)){settings.djQsCustom=[...new Set([...(settings.djQsCustom||[]),n])];rulesSave();}
+  djQuick(n);}
+function djQsDel(n){settings.djQsCustom=(settings.djQsCustom||[]).filter(x=>x!==n);if(!settings.djQsCustom.length)delete settings.djQsCustom;rulesSave();djChipSync();}
 function djQuick(s){djPos.stop=String(s);djRender('djPos',djPosHTML);}
 function djPosHTML(key){
   const st=djState(key);
   return`<div class="pc-top"><div class="pm-h" style="margin:0">Risk Plan<small>${st.r.maxLoss?`${st.risk?fmoney(st.risk):'$0'} / attempt · ${st.lv.lossesLeft} of ${st.r.n} loss${st.r.n>1?'es':''} left`:'Set a max loss % in the premarket plan'}</small></div><button class="dj-reset" onclick="djPos={stop:'',risk:'',sym:'',ct:null,dir:djPos.dir,entry:'',ext:'',buf:''};djRender('djPos',djPosHTML)" title="Clear the chart stop and go back to the plan's instrument and stop">↻ Plan</button></div>
     <div class="pc-riskline"><span>Risk per trade</span><b class="pc-risk" id="djRiskVal">${st.risk?fmoney(st.risk):'—'}</b></div>
     <div class="pc-f"><span>Instrument</span><select class="pc-sym" onchange="djPos.sym=this.value;djRender('djPos',djPosHTML)">${Object.keys(PT_VAL).map(x=>`<option value="${x}"${x===st.sym?' selected':''}>${x} · $${PT_VAL[x]}/pt</option>`).join('')}</select></div>
-    <div class="pc-f"><span>Quick size · tap your stop</span><div class="pc-qs" id="djQS">${djQuickHTML(st)}</div></div>
+    <div class="pc-f"><span>Quick size · tap your stop in points</span><div class="pc-qs" id="djQS">${djQuickHTML(st)}</div></div>
     <div class="pc-f"><span>Stop size<span id="djStopSrc">${djStopSrcTxt(st)}</span></span>
       <div class="pc-stepper"><button onclick="djStep(-.25)" aria-label="Smaller stop">−</button>
         <label class="pc-stop"><input type="number" inputmode="decimal" min="0" step="any" value="${st.stop?+st.stop.toFixed(2):''}" placeholder="—" oninput="djPos.stop=this.value;djPosOut();djChipSync()"><small>pts</small></label>
