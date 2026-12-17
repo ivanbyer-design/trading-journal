@@ -1846,7 +1846,7 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
     <div class="modal-body">
       <div class="tp-section-title">Fill details</div>
       <div class="form-grid">
-        <div class="fg"><label>Symbol</label><select id="t-sym" onchange="mtFee();mtPnl();mtSync()"><option>NQ</option><option>ES</option><option>MNQ</option><option>MES</option><option>CL</option><option>GC</option><option>RTY</option><option>YM</option></select></div>
+        <div class="fg"><label>Symbol</label><select id="t-sym" onchange="mtFee();mtPnl();mtSync()"><option>ES</option><option>NQ</option><option>MNQ</option><option>MES</option><option>CL</option><option>GC</option><option>RTY</option><option>YM</option></select></div>
         <div class="fg"><label>Direction</label><select id="t-dir" onchange="mtPnl();mtSync()"><option value="LONG">Long</option><option value="SHORT">Short</option></select></div>
         <div class="fg"><label>Entry Time</label><input type="datetime-local" id="t-date" step="1"></div>
         <div class="fg"><label>Exit Time</label><input type="datetime-local" id="t-xdate" step="1"></div>
@@ -5040,6 +5040,7 @@ function openTradeModal(id=null,day=null){
   }else{
     // Logging from a day: today keeps the current time, any other day starts at the open
     g('t-date').value=day&&day!==nowLocal.slice(0,10)?`${day}T09:30`:nowLocal;g('t-xdate').value='';
+    g('t-sym').value='ES';g('t-dir').value='LONG';
     ['t-entry','t-exit','t-pnl','t-comm'].forEach(k=>g(k).value='');g('t-qty').value=1;g('t-acct').value=allAccounts()[0]||'';
     delete g('t-comm').dataset.own;mtFee();
   }
