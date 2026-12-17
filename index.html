@@ -221,6 +221,7 @@ tr:hover td{background:rgba(108,93,211,.04);}
 .tp-ck.all{border-color:rgba(45,184,125,.45);}
 .tp-ck-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-d);font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text3);}
 .tp-ck-head b{font-size:12px;letter-spacing:0;}
+.mt-note{font-size:12px;line-height:1.5;color:var(--text2);background:var(--accent-soft);border-radius:9px;padding:9px 12px;margin-bottom:14px;}
 .tp-grade-badge{font-family:var(--font-d);font-size:11px;font-weight:800;border:1px solid;border-radius:7px;padding:3px 8px;white-space:nowrap;}
 .tp-ck-score{display:flex;align-items:center;gap:8px;}
 .tp-ck-grade{font-size:11px!important;border:1px solid;border-radius:6px;padding:2px 7px;min-width:28px;text-align:center;}
@@ -1841,40 +1842,22 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
   <div class="modal">
     <div class="modal-hdr"><div class="modal-title" id="tradeMTitle">Log Trade</div><button class="modal-close" onclick="closeM('tradeModal')">×</button></div>
     <div class="modal-body">
+      <div class="mt-note" id="mtNote">Enter the fill details. Strategy, stop &amp; target, grade, notes, screenshots and emotions are set next, in the same trade panel as your imported trades.</div>
       <div class="form-grid">
-        <div class="fg"><label>Symbol</label><select id="t-sym" onchange="mtRHint()"><option>NQ</option><option>ES</option><option>MNQ</option><option>MES</option><option>CL</option><option>GC</option><option>RTY</option></select></div>
-        <div class="fg"><label>Direction</label><select id="t-dir" onchange="mtRHint()"><option value="LONG">Long</option><option value="SHORT">Short</option></select></div>
-        <div class="fg"><label>Entry Price</label><input type="number" id="t-entry" step="0.25" oninput="mtRHint()"></div>
-        <div class="fg"><label>Exit Price</label><input type="number" id="t-exit" step="0.25" oninput="mtRHint()"></div>
-        <div class="fg"><label>Stop Loss</label><input type="number" id="t-stop" step="0.25" placeholder="blank = default stop" oninput="mtRHint()"></div>
-        <div class="fg"><label>Target</label><input type="number" id="t-target" step="0.25" placeholder="blank = default target" oninput="mtRHint()"></div>
-        <div class="fg"><label>Planned R</label><input type="text" id="t-prr" readonly tabindex="-1" placeholder="auto: stop + target"></div>
-        <div class="fg"><label>Realized R</label><input type="text" id="t-rhint" readonly tabindex="-1" placeholder="auto: stop + exit"></div>
-        <div class="fg"><label>Contracts</label><input type="number" id="t-qty" value="1" min="1" oninput="mtRHint()"></div>
-        <div class="fg"><label>Date &amp; Time</label><input type="datetime-local" id="t-date"></div>
-        <div class="fg"><label>P&amp;L ($)</label><input type="number" id="t-pnl" step="0.01" placeholder="auto-calculated"></div>
+        <div class="fg"><label>Symbol</label><select id="t-sym" onchange="mtFee();mtPnl()"><option>NQ</option><option>ES</option><option>MNQ</option><option>MES</option><option>CL</option><option>GC</option><option>RTY</option><option>YM</option></select></div>
+        <div class="fg"><label>Direction</label><select id="t-dir" onchange="mtPnl()"><option value="LONG">Long</option><option value="SHORT">Short</option></select></div>
+        <div class="fg"><label>Entry Time</label><input type="datetime-local" id="t-date" step="1"></div>
+        <div class="fg"><label>Exit Time</label><input type="datetime-local" id="t-xdate" step="1"></div>
+        <div class="fg"><label>Entry Price</label><input type="number" id="t-entry" step="0.25" oninput="mtPnl()"></div>
+        <div class="fg"><label>Exit Price</label><input type="number" id="t-exit" step="0.25" oninput="mtPnl()"></div>
+        <div class="fg"><label>Contracts</label><input type="number" id="t-qty" value="1" min="1" oninput="mtFee();mtPnl()"></div>
+        <div class="fg"><label>Commission ($)</label><input type="number" id="t-comm" step="0.01" min="0" oninput="this.dataset.own=1;mtPnl()"></div>
+        <div class="fg"><label>Net P&amp;L ($)</label><input type="number" id="t-pnl" step="0.01" placeholder="auto: after commission"></div>
         <div class="fg"><label>Account</label><input type="text" id="t-acct" placeholder="Account name"></div>
-        <div class="fg"><label>Strategy</label><select id="t-setup"></select></div>
-        <div class="fg full"><label>Notes</label><textarea id="t-notes" class="grow-ta" rows="3" placeholder="What did you see? Why this trade?"></textarea></div>
-      </div>
-      <div style="margin-top:12px;">
-        <label style="display:block;margin-bottom:7px;">Chart Screenshot</label>
-        <div id="mk-mt"></div>
-      </div>
-      <div style="margin-top:12px;">
-        <label style="display:block;margin-bottom:7px;">Emotional State</label>
-        <div class="tags-wrap" id="emoWrap">
-          <span class="stag" onclick="togEmo(this,'😤 Revenge')">😤 Revenge</span>
-          <span class="stag" onclick="togEmo(this,'😌 Calm')">😌 Calm</span>
-          <span class="stag" onclick="togEmo(this,'😰 FOMO')">😰 FOMO</span>
-          <span class="stag" onclick="togEmo(this,'💪 Confident')">💪 Confident</span>
-          <span class="stag" onclick="togEmo(this,'😴 Tired')">😴 Tired</span>
-          <span class="stag" onclick="togEmo(this,'🎯 Disciplined')">🎯 Disciplined</span>
-        </div>
       </div>
       <div class="form-actions">
         <button class="btn" onclick="closeM('tradeModal')">Cancel</button>
-        <button class="btn primary" onclick="saveTrade()">Save Trade</button>
+        <button class="btn primary" id="mtSave" onclick="saveTrade()">Save &amp; configure →</button>
       </div>
     </div>
   </div>
@@ -4432,7 +4415,7 @@ function mkHydrate(){
 }
 // Which image block a paste should land in
 function mkPasteScope(){
-  if(document.getElementById('tradeModal')?.classList.contains('open'))return'mt';
+  if(document.getElementById('tradeModal')?.classList.contains('open'))return null;
   if(document.getElementById('dayPanel')?.classList.contains('open'))return selectedWeek?'wk':dayView==='plan'?'pm':dayView==='trades'?'note':null;
   if(document.getElementById('tradePanel')?.classList.contains('open')&&activeTradePanelId)return'tr';
   if(document.getElementById('panel-strategies')?.classList.contains('active')&&stUI.id&&stUI.tab==='breakdown')return'st';
@@ -5039,98 +5022,69 @@ function renderTrades(){
 let mtDraft={},mtOrig=[];
 function mtIds(cs){return(cs||[]).filter(c=>c.kind==='img').map(c=>c.id);}
 function openTradeModal(id=null,day=null){
-  editId=id;emotions=[];
-  const ot=id&&trades.find(x=>x.id===id);
-  mtOrig=ot?.charts||[];mtDraft={charts:mtOrig.map(c=>({...c}))};if(!mtDraft.charts.length)delete mtDraft.charts;mkSel.mt=0;
-  document.querySelectorAll('#emoWrap .stag').forEach(s=>s.classList.remove('sel'));
-  const now=new Date();
-  const nowLocal=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
-  // Logging from a day: today keeps the current time, any other day starts at the open
-  document.getElementById('t-date').value=day&&day!==nowLocal.slice(0,10)?`${day}T09:30`:nowLocal;
-  document.getElementById('t-acct').value=allAccounts()[0]||'';
-  document.getElementById('t-stop').value='';document.getElementById('t-target').value='';
-  mtFillStrategies(ot?.setup||'');
-  if(id){
-    const t=trades.find(x=>x.id===id);
-    if(t){
-      ['t-sym','t-dir','t-entry','t-exit','t-stop','t-target','t-qty','t-pnl','t-notes'].forEach(k=>{
-        const map={'t-sym':'symbol','t-dir':'direction','t-entry':'entry','t-exit':'exit','t-stop':'stop','t-target':'target','t-qty':'contracts','t-pnl':'pnl','t-notes':'notes'};
-        document.getElementById(k).value=t[map[k]]??'';
-      });
-      document.getElementById('t-acct').value=t.account||'';
-      document.getElementById('t-date').value=new Date(new Date(t.date)-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
-      emotions=t.emotions||[];
-      emotions.forEach(e=>document.querySelectorAll('#emoWrap .stag').forEach(s=>{if(s.textContent.trim()===e)s.classList.add('sel');}));
-    }
+  editId=id;mtDraft={};mtOrig=[];
+  const g=k=>document.getElementById(k),loc=d=>new Date(new Date(d)-new Date().getTimezoneOffset()*60000).toISOString().slice(0,19);
+  const nowLocal=loc(Date.now()).slice(0,16);
+  const t=id&&trades.find(x=>x.id===id);
+  if(t){
+    g('t-sym').value=t.symbol;g('t-dir').value=t.direction;g('t-entry').value=t.entry;g('t-exit').value=t.exit;g('t-qty').value=t.contracts;
+    g('t-acct').value=t.account||'';g('t-date').value=loc(t.date);g('t-xdate').value=t.exitDate?loc(t.exitDate):'';
+    g('t-comm').value=t.commission??'';g('t-comm').dataset.own=1;g('t-pnl').value=t.pnl;
+  }else{
+    // Logging from a day: today keeps the current time, any other day starts at the open
+    g('t-date').value=day&&day!==nowLocal.slice(0,10)?`${day}T09:30`:nowLocal;g('t-xdate').value='';
+    ['t-entry','t-exit','t-pnl','t-comm'].forEach(k=>g(k).value='');g('t-qty').value=1;g('t-acct').value=allAccounts()[0]||'';
+    delete g('t-comm').dataset.own;mtFee();
   }
-  document.getElementById('tradeMTitle').textContent=id?'Edit Trade':'Log Trade';
-  if(!id){['t-entry','t-exit','t-pnl','t-notes'].forEach(k=>document.getElementById(k).value='');document.getElementById('t-qty').value=1;}
-  document.getElementById('t-pnl').dataset.auto=mtAutoPnl();
-  mkRender('mt');mtRHint();
-  document.getElementById('tradeModal').classList.add('open');
+  g('t-pnl').dataset.auto=mtAutoPnl();
+  g('tradeMTitle').textContent=id?'Edit Trade':'Log Trade';
+  g('mtSave').innerHTML=id?'Save changes':'Save &amp; configure →';
+  g('mtNote').style.display=id?'none':'';
+  g('tradeModal').classList.add('open');
 }
+// Commission follows your fee settings until you type your own
+function mtFee(){const c=document.getElementById('t-comm');if(c.dataset.own)return;const q=parseInt(document.getElementById('t-qty').value)||1;const f=feePerContract(document.getElementById('t-sym').value)*q;c.value=f?f.toFixed(2):'';}
 
-function mtFillStrategies(cur){
-  const names=strategies.map(s=>(s.name||'').trim()).filter(Boolean);
-  if(cur&&!names.some(n=>n.toLowerCase()===cur.trim().toLowerCase()))names.push(cur);
-  const el=document.getElementById('t-setup');
-  el.innerHTML='<option value="">No strategy</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
-  el.value=names.find(n=>n.toLowerCase()===cur.trim().toLowerCase())||'';
-}
 function saveTrade(){
-  const sym=document.getElementById('t-sym').value;
-  const dir=document.getElementById('t-dir').value;
-  const entry=parseFloat(document.getElementById('t-entry').value);
-  const exit=parseFloat(document.getElementById('t-exit').value);
-  const qty=parseInt(document.getElementById('t-qty').value)||1;
+  const g=k=>document.getElementById(k).value;
+  const sym=g('t-sym'),dir=g('t-dir'),entry=parseFloat(g('t-entry')),exit=parseFloat(g('t-exit')),qty=parseInt(g('t-qty'))||1;
   if(!entry||!exit){toast('Enter entry and exit prices','error');return;}
-  if(!document.getElementById('t-date').value){toast('Enter a date and time','error');return;}
-  const stop=parseFloat(document.getElementById('t-stop').value);
-  if(isFinite(stop)&&stopSideErr(dir,entry,stop)){toast(stopSideErr(dir,entry,stop),'error');return;}
-  const target=parseFloat(document.getElementById('t-target').value);
-  if(isFinite(target)&&targetSideErr(dir,entry,target)){toast(targetSideErr(dir,entry,target),'error');return;}
-  const tv=TICK[sym]||5;
-  const rawPnl=parseFloat(document.getElementById('t-pnl').value);
-  const pnl=isNaN(rawPnl)?parseFloat(((dir==='LONG'?exit-entry:entry-exit)*qty*(tv/.25)).toFixed(2)):rawPnl;
-  const t={id:editId||Date.now().toString(),account:document.getElementById('t-acct').value||'Default',
-    symbol:sym,direction:dir,entry,exit,contracts:qty,pnl,
-    date:new Date(document.getElementById('t-date').value).toISOString(),
-    duration:'',notes:document.getElementById('t-notes').value,setup:document.getElementById('t-setup').value,emotions,source:'manual'};
-  if(isFinite(stop))t.stop=stop;
-  if(isFinite(target))t.target=target;
-  if(editId){delete t.duration;delete t.source;}
-  if(mtDraft.charts?.length)t.charts=mtDraft.charts;
-  const keep=new Set(mtIds(t.charts));mtIds(mtOrig).forEach(x=>{if(!keep.has(x))imgDel(x);});
-  mtOrig=t.charts||[];
-  if(editId){const i=trades.findIndex(x=>x.id===editId);if(i!==-1)trades[i]={...trades[i],...t,charts:t.charts,stop:t.stop,target:t.target};}
-  else trades.unshift(t);
+  if(!g('t-date')){toast('Enter the entry time','error');return;}
+  const date=new Date(g('t-date')).toISOString(),exitDate=g('t-xdate')?new Date(g('t-xdate')).toISOString():'';
+  if(exitDate&&exitDate<date){toast('Exit time is before the entry time','error');return;}
+  const comm=Math.abs(parseFloat(g('t-comm'))||0),rawPnl=parseFloat(g('t-pnl'));
+  const pnl=isNaN(rawPnl)?parseFloat(mtAutoPnl()):rawPnl;
+  // Same fields a CSV import writes
+  const t={account:g('t-acct').trim()||'Default',symbol:sym,direction:dir,entry,exit,contracts:qty,pnl,date};
+  if(comm)t.commission=parseFloat(comm.toFixed(2));
+  if(exitDate)t.exitDate=exitDate;
+  let id=editId;
+  if(editId){
+    const o=trades.find(x=>x.id===editId);if(!o)return;
+    Object.assign(o,t);if(!comm)delete o.commission;if(!exitDate)delete o.exitDate;
+  }else{
+    id=Date.now().toString();
+    trades.unshift({id,...t,duration:'',setup:'',notes:'',emotions:[],source:'manual'});
+  }
   saveTrades();renderAcctOpts();updateFileChips();refreshAll();closeM('tradeModal');
-  if(selectedDay&&!selectedWeek&&document.getElementById('dayPanel').classList.contains('open'))openDayPanel(dayKey(t.date),'trades');
-  if(editId&&activeTradePanelId===editId&&document.getElementById('tradePanel').classList.contains('open'))openTradeDetail(editId);
-  if(!filteredTrades().some(x=>x.id===t.id))toast('Trade saved, but your current filters hide it','info');
-  else toast(editId?'Trade updated ✓':'Trade logged ✓','success');
+  if(selectedDay&&!selectedWeek&&document.getElementById('dayPanel').classList.contains('open'))openDayPanel(dayKey(date),'trades');
+  // Open the same trade panel an imported trade uses, to set strategy, stop/target, grade, notes and screenshots
+  openTradeDetail(id);
+  if(!filteredTrades().some(x=>x.id===id))toast('Trade saved, but your current filters hide it','info');
+  else toast(editId?'Trade updated ✓':'Trade logged ✓ Now set it up below','success');
 }
 
 function mtAutoPnl(){
   const v=k=>parseFloat(document.getElementById(k).value),e=v('t-entry'),x=v('t-exit');
   if(!isFinite(e)||!isFinite(x))return'';
   const dir=document.getElementById('t-dir').value,q=parseInt(document.getElementById('t-qty').value)||1,tv=TICK[document.getElementById('t-sym').value]||5;
-  return((dir==='LONG'?x-e:e-x)*q*(tv/.25)).toFixed(2);
+  return((dir==='LONG'?x-e:e-x)*q*(tv/.25)-Math.abs(v('t-comm')||0)).toFixed(2);
 }
-function mtRHint(){
+// Keep the P&L box on the auto value unless you've typed your own
+function mtPnl(){
   const pf=document.getElementById('t-pnl'),auto=mtAutoPnl();
   if(pf.value!==''&&pf.dataset.auto!==undefined&&parseFloat(pf.value)===parseFloat(pf.dataset.auto))pf.value=auto;
   pf.dataset.auto=auto;
-  const v=k=>parseFloat(document.getElementById(k).value);
-  const t={direction:document.getElementById('t-dir').value,entry:v('t-entry'),exit:v('t-exit'),stop:v('t-stop'),target:v('t-target'),contracts:parseInt(document.getElementById('t-qty').value)||1,symbol:document.getElementById('t-sym').value};
-  const el=document.getElementById('t-rhint'),pl=document.getElementById('t-prr');el.value=pl.value='';
-  if(!isFinite(t.entry))return;
-  if(!isFinite(t.stop))t.stop=tradeStopPx(t);if(!isFinite(t.target))t.target=tradeTargetPx(t);
-  const serr=isFinite(t.stop)?stopSideErr(t.direction,t.entry,t.stop):'',terr=isFinite(t.target)?targetSideErr(t.direction,t.entry,t.target):'';
-  if(serr){el.value=pl.value=serr;return;}
-  if(terr)pl.value=terr;
-  else if(isFinite(t.target)&&isFinite(t.stop))pl.value=`${fRR(tradePlannedR(t))} · +${tradeRewardPts(t).toFixed(2)} / -${tradeRiskPts(t).toFixed(2)} pts`;
-  if(isFinite(t.stop))el.value=isFinite(t.exit)?`${fR(tradeR(t))} · risk ${tradeRiskPts(t).toFixed(2)} pts`:`risk ${tradeRiskPts(t).toFixed(2)} pts`;
 }
 function togEmo(el,e){el.classList.toggle('sel');if(el.classList.contains('sel'))emotions.push(e);else emotions=emotions.filter(x=>x!==e);}
 function closeM(id){
