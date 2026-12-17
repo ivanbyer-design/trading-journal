@@ -852,20 +852,16 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .rs-cust{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
 .rs-cust label{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2);}
 .rs-cust input{width:64px;height:32px;text-align:right;font-weight:700;}.rs-cust i{font-style:normal;color:var(--text3);}
-.rs-bar-wrap{grid-column:1/-1;border:1px solid var(--border);border-radius:12px;padding:14px 16px;}
-.rs-bar-h{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:12px;}.rs-bar-h b{color:var(--red);font-size:14px;text-transform:none;letter-spacing:0;}
-.rs-cols{display:flex;gap:12px;align-items:stretch;}
-.rs-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;}
-.rs-amt{text-align:center;line-height:1.1;}.rs-amt b{display:block;font-size:18px;font-weight:800;color:var(--text);}.rs-amt span{font-size:11px;font-weight:700;color:var(--text3);}
-.rs-track{width:100%;max-width:120px;height:150px;border-radius:10px;background:var(--border);opacity:.95;display:flex;align-items:flex-end;overflow:hidden;position:relative;}
-.rs-fill{width:100%;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c));border-radius:10px 10px 0 0;display:flex;align-items:flex-start;justify-content:center;transition:height .3s ease;box-shadow:0 -4px 16px color-mix(in srgb,var(--c) 35%,transparent);}
-.rs-fill em{font-style:normal;font-size:12px;font-weight:800;color:#fff;margin-top:6px;opacity:.9;}
-.rs-lbl{font-size:12px;font-weight:700;color:var(--text2);display:flex;flex-direction:column;align-items:center;gap:3px;}
-.rs-lbl small{font-size:11px;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);padding:2px 8px;border-radius:10px;}
-.rs-run-h{font-size:11px;font-weight:700;color:var(--text3);margin:14px 0 6px;}
-.rs-bar{display:flex;gap:3px;height:28px;border-radius:8px;overflow:hidden;}
-.rs-bar>div{min-width:0;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;color:#fff;font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;}
-@media(max-width:600px){.rs-cols{gap:6px;}.rs-track{height:110px;}.rs-amt b{font-size:14px;}}
+.rs-bar-wrap{grid-column:1/-1;border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
+.rs-bar-h{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:8px;}.rs-bar-h b{color:var(--red);}
+.rs-bar{display:flex;gap:3px;height:34px;border-radius:8px;overflow:hidden;}
+.rs-bar>div{min-width:0;display:flex;align-items:center;justify-content:space-between;padding:0 8px;color:#fff;font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;}
+.rs-bar>div span{opacity:.9;}
+.rs-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.rs-legend>div{flex:1;min-width:90px;padding:7px 10px;border-radius:8px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);}
+.rs-legend small{display:block;font-size:11px;font-weight:700;color:var(--text3);}
+.rs-legend b{display:block;font-size:20px;font-weight:800;color:var(--text);line-height:1.2;}
+.rs-legend span{font-size:11px;font-weight:700;color:var(--c);}
 .rs-warn{margin-top:8px;font-size:12px;font-weight:600;color:var(--yellow);}
 .pm-risk-note{margin-top:10px;font-size:12px;color:var(--text2);line-height:1.45;padding:8px 10px;border-radius:8px;background:var(--accent-soft);}
 .pm-calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:12px;}
@@ -3830,16 +3826,9 @@ const RS_COLS=['#f0575a','#f07a3c','#e8a93a','#d65caa','#6c5dd3','#3898ec','#14b
 function pmSplitBarHTML(p,r){
   const tot=r.w.reduce((a,b)=>a+b,0),pct=x=>Math.round(x*1000)/10;
   const warn=(p.riskSplit==='custom'&&Math.abs(tot-1)>.005)?`<div class="rs-warn">Your custom split adds up to ${pct(tot)}%${tot>1?': the last losses would go past your max loss':'. The rest of your max loss goes unused'}.</div>`:'';
-  const mx=Math.max(...r.w,.0001),sym=p.riskSym||'ES';let cum=0;
-  const cols=r.w.map((x,i)=>{const c=RS_COLS[i%RS_COLS.length];return`<div class="rs-col">
-      <div class="rs-amt"><b>${r.maxLoss?fmoney(r.splits[i],0):pct(x)+'%'}</b><span>${r.maxLoss?pct(x)+'%':''}</span></div>
-      <div class="rs-track"><div class="rs-fill" style="height:${Math.max(4,x/mx*100)}%;--c:${c}"><em>${i+1}</em></div></div>
-      <div class="rs-lbl">Loss ${i+1}${r.splitCtr[i]!=null?`<small style="--c:${c}">${r.splitCtr[i]} ${sym}</small>`:''}</div></div>`;}).join('');
-  const run=r.w.map((x,i)=>{cum+=x;return`<div style="flex:${Math.max(x,.0001)};background:${RS_COLS[i%RS_COLS.length]}" title="After loss ${i+1}: ${pct(cum)}% of max loss used"><span>${r.maxLoss?fmoney(r.maxLoss*cum,0):pct(cum)+'%'}</span></div>`;}).join('');
-  return`<div class="rs-bar-wrap"><div class="rs-bar-h"><span>Loss budget · ${r.n} loss${r.n>1?'es':''}</span><b>${r.maxLoss?fmoney(r.maxLoss)+' max loss':'pick a max loss %'}</b></div>
-    <div class="rs-cols">${cols}</div>
-    <div class="rs-run-h">Max loss used after each loss</div>
-    <div class="rs-bar">${run}</div>${warn}</div>`;
+  return`<div class="rs-bar-wrap"><div class="rs-bar-h"><span>How your max loss is split</span><b>${r.maxLoss?fmoney(r.maxLoss):'pick a max loss %'}</b></div>
+    <div class="rs-bar">${r.w.map((x,i)=>`<div style="flex:${Math.max(x,.0001)};background:${RS_COLS[i%RS_COLS.length]}" title="Loss ${i+1}: ${pct(x)}%"><b>L${i+1}</b><span>${pct(x)}%</span></div>`).join('')}</div>
+    <div class="rs-legend">${r.w.map((x,i)=>`<div style="--c:${RS_COLS[i%RS_COLS.length]}"><small>Loss ${i+1}</small><b>${r.maxLoss?fmoney(r.splits[i],0):pct(x)+'%'}</b>${r.splitCtr[i]!=null?`<span>${r.splitCtr[i]} ${p.riskSym||'ES'}</span>`:''}</div>`).join('')}</div>${warn}</div>`;
 }
 function pmCtrSub(p,r){
   if(!r.stop)return'enter a stop size';if(!r.perTrade)return'pick a max loss %';
