@@ -1308,6 +1308,13 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .mk-more span{font-size:11px;color:var(--text3);flex:1 1 100%;}
 .mk-more input[type=text]{flex:1;min-width:0;height:32px;font-size:12px;}
 .mk-more .btn{height:32px;font-size:12px;padding:0 12px;}
+.mk-pop{position:fixed;z-index:1300;width:290px;background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:8px;box-shadow:var(--shadow,0 10px 30px rgba(0,0,0,.35));display:flex;flex-direction:column;gap:4px;}
+.mk-pop-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);padding:4px 6px 2px;}
+.mk-pop-opt{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:8px;border:none;background:none;color:var(--text);font-family:inherit;text-align:left;cursor:pointer;}
+.mk-pop-opt:hover{background:var(--accent-soft);}
+.mk-pop-opt>span{font-size:18px;}.mk-pop-opt b{display:block;font-size:13px;}.mk-pop-opt small{font-size:11px;color:var(--text3);}
+.mk-pop-link{display:flex;gap:6px;padding:6px 4px 2px;border-top:1px solid var(--border);margin-top:2px;}
+.mk-pop-link input{flex:1;min-width:0;height:32px;font-size:12px;}.mk-pop-link .btn{height:32px;font-size:12px;padding:0 12px;}
 .mk-thumb.add{border-style:dashed;background:none;color:var(--accent);font-size:22px;display:flex;align-items:center;justify-content:center;}
 .mk-light{position:fixed;inset:0;z-index:2000;background:rgba(5,3,12,.94);display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out;}
 .mk-light.open{display:flex;}
@@ -4157,15 +4164,44 @@ function mkBlockHTML(scope){
       <div class="mk-tools"><button onclick="mkOpen(document.querySelector('#mk-${scope} .mk-img')?.src)">⤢${sm?'':' Full screen'}</button>${fileBtn('+ Add','')}<button onclick="mkRemove('${scope}',this)">✕ Remove</button></div>
     </div>
     <div class="mk-bar">
-      <input class="mk-label" value="${esc(c.label||'')}" placeholder="Label, e.g. NQ Daily / 4H" oninput="mkLabel('${scope}',this.value)">
-      <div class="mk-thumbs">${cs.map((x,j)=>`<button class="mk-thumb${j===i?' on':''}" onclick="mkPick('${scope}',${j})"><img data-mk="${x.kind==='img'?x.id:''}"${mkSrc(x)?` src="${esc(mkSrc(x))}"`:''} alt="">${x.label?`<i>${esc(x.label)}</i>`:'<i></i>'}</button>`).join('')}${mkFileBtn('+','mk-thumb add',`mkAddFiles('${scope}',this.files)`).replace('<div ','<div title="Add more images" ')}</div>
+      ${scope==='pm'?'':`<input class="mk-label" value="${esc(c.label||'')}" placeholder="Label, e.g. NQ Daily / 4H" oninput="mkLabel('${scope}',this.value)">`}
+      <div class="mk-thumbs">${cs.map((x,j)=>`<button class="mk-thumb${j===i?' on':''}" onclick="mkPick('${scope}',${j})"><img data-mk="${x.kind==='img'?x.id:''}"${mkSrc(x)?` src="${esc(mkSrc(x))}"`:''} alt="">${x.label?`<i>${esc(x.label)}</i>`:'<i></i>'}</button>`).join('')}${scope==='pm'?`<button type="button" class="mk-thumb add" title="Add another chart" onclick="mkAddMenu('${scope}',this)">+</button>`:mkFileBtn('+','mk-thumb add',`mkAddFiles('${scope}',this.files)`).replace('<div ','<div title="Add more images" ')}</div>
     </div>
-    <div class="mk-more">
+    ${scope==='pm'?'':`<div class="mk-more">
       <span>${cs.length} image${cs.length!==1?'s':''} · drop, paste or tap + to add more</span>
       <input type="text" placeholder="or paste a TradingView / image link" onkeydown="if(event.key==='Enter')mkAddUrl('${scope}',this.value)">
-      ${scope==='pm'?'':`<button class="btn" onclick="mkAddUrl('${scope}',this.previousElementSibling.value)">Embed link</button>`}
-    </div>
+      <button class="btn" onclick="mkAddUrl('${scope}',this.previousElementSibling.value)">Embed link</button>
+    </div>`}
   </div>`;
+}
+// "+" menu: upload from computer, paste from clipboard, or a TradingView / image link
+function mkAddMenu(scope,btn){
+  mkPopClose();const r=btn.getBoundingClientRect(),pop=document.createElement('div');pop.id='mkPop';pop.className='mk-pop';
+  pop.innerHTML=`<div class="mk-pop-h">Add a chart</div>
+    ${mkFileBtn('<span>📁</span><div><b>Upload from computer</b><small>Pick one or more images</small></div>','mk-pop-opt',`mkAddFiles('${scope}',this.files);mkPopClose()`)}
+    <button type="button" class="mk-pop-opt" onclick="mkPasteClip('${scope}')"><span>📋</span><div><b>Paste from clipboard</b><small>A screenshot or link you copied</small></div></button>
+    <div class="mk-pop-link"><input type="text" placeholder="Paste a TradingView / image link" onkeydown="if(event.key==='Enter'){mkAddUrl('${scope}',this.value);mkPopClose()}"><button type="button" class="btn primary" onclick="mkAddUrl('${scope}',this.previousElementSibling.value);mkPopClose()">Add</button></div>`;
+  document.body.appendChild(pop);
+  const w=pop.offsetWidth,h=pop.offsetHeight;
+  pop.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
+  pop.style.top=(r.bottom+6+h>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px';
+  setTimeout(()=>{document.addEventListener('mousedown',mkPopOutside);document.addEventListener('keydown',mkPopEsc);},0);
+}
+function mkPopOutside(e){const p=document.getElementById('mkPop');if(p&&!p.contains(e.target))mkPopClose();}
+function mkPopEsc(e){if(e.key==='Escape')mkPopClose();}
+function mkPopClose(){document.getElementById('mkPop')?.remove();document.removeEventListener('mousedown',mkPopOutside);document.removeEventListener('keydown',mkPopEsc);}
+async function mkPasteClip(scope){
+  try{
+    if(navigator.clipboard?.read){
+      for(const item of await navigator.clipboard.read()){
+        const t=item.types.find(x=>x.startsWith('image/'));
+        if(t){const b=await item.getType(t);mkPopClose();await mkAddFiles(scope,[new File([b],'clipboard.'+t.split('/')[1],{type:t})]);return;}
+      }
+    }
+    const txt=(await navigator.clipboard.readText()).trim();
+    if(txt){mkPopClose();mkAddUrl(scope,txt);return;}
+    toast('Clipboard is empty. Copy a screenshot or link first','error');
+  }catch(e){toast('Browser blocked clipboard access. Press Ctrl+V on the page instead','error');}
 }
 // Read-only gallery: big image + thumbnails, tap to open full screen
 function mkViewHTML(scope){
