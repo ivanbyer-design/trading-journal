@@ -2895,7 +2895,7 @@ function tradesViewHTML(dt,st,notes=''){
     </div>
     ${notes}
     <div class="dm-table"><table>
-      <thead><tr><th>Open time</th><th>Ticker</th><th>Side</th><th>Instrument</th><th>Net P&amp;L</th><th>Net ROI</th><th class="dm-wrap">Realized R-Multiple</th><th>Grade</th><th>Quick Notes</th><th style="text-align:center">Replay</th></tr></thead>
+      <thead><tr><th>Open time</th><th>Ticker</th><th>Side</th><th>Instrument</th><th>Net P&amp;L</th><th>Net ROI</th><th class="dm-wrap">Realized R-Multiple</th><th>Grade</th><th>Trade Notes</th><th style="text-align:center">Replay</th></tr></thead>
       <tbody>${dt.map(t=>{
         const roi=t.pnl/bal*100;
         return`<tr style="cursor:pointer" onclick="openTradeDetail('${t.id}')">
@@ -2907,7 +2907,7 @@ function tradesViewHTML(dt,st,notes=''){
           <td>${roi<0?'(':''}${Math.abs(roi).toFixed(2)}%${roi<0?')':''}</td>
           <td>${fRm(tradeR(t))}</td>
           <td data-grade="${t.id}">${gradeCellHTML(t)}</td>
-          <td class="dm-qn"><textarea class="dm-qn-in" rows="1" placeholder="Describe the trade…" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.blur()}" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="setQuickNote('${t.id}',this.value)">${esc(t.quickNote||'')}</textarea></td>
+          <td class="dm-qn"><textarea class="dm-qn-in" rows="1" placeholder="Why this trade? What did you see?" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.blur()}" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="setTradeNote('${t.id}',this.value)">${esc(tradeNoteText(t))}</textarea></td>
           <td style="text-align:center"><button class="replay-btn" title="Open trade" onclick="event.stopPropagation();openTradeDetail('${t.id}')">${play}</button></td>
         </tr>`;}).join('')}</tbody>
     </table></div>`;
@@ -2921,18 +2921,16 @@ function daySummaryHTML(key,dt){
   if(lines.length)secs.push(['Journal notes',`<ul class="ds-ul">${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`]);
   const RV={yes:'Yes',partly:'Partly',no:'No'};
   if(RV[p.review]||tx(p.reviewWhy))secs.push(['Did I follow my plan?',`<div class="ds-t">${RV[p.review]?`<span class="ds-rv ${p.review}">${RV[p.review]}</span>`:''}${esc(tx(p.reviewWhy))}</div>`]);
-  [['news','News & events'],['levels','Level notes'],['stopRule','Stop rule']]
-    .forEach(([f,l])=>{if(tx(p[f]))secs.push([`Premarket · ${l}`,`<div class="ds-t">${esc(tx(p[f]))}</div>`]);});
-  const tn=dt.filter(t=>tx(t.notes)||tx(t.quickNote));
-  if(tn.length)secs.push(['Trade notes',tn.map(t=>`<div class="ds-t" style="margin-bottom:6px"><b>${ftime(t.date)} · ${esc(t.symbol)} ${t.direction}</b>${t.pnl!=null?` <span style="color:${t.pnl>=0?'var(--green)':'var(--red)'}">${fmoney(t.pnl)}</span>`:''}<br>${esc([tx(t.quickNote),tx(t.notes)].filter(Boolean).join('\n'))}</div>`).join('')]);
   const notes=secs.length?secs.map(([l,h])=>`<div class="ds-sec"><div class="ds-l">${esc(l)}</div>${h}</div>`).join('')
-    :`<div class="ds-empty">No notes for this day yet. Write them in the ${go('note','Daily journal')} or the ${go('plan','Premarket plan')}.</div>`;
+    :`<div class="ds-empty">No journal notes for this day yet. Write them in the ${go('note','Daily journal')}.</div>`;
   return`<div class="ds">
     <div class="pm-card"><div class="ds-h">Day notes${go('note','Edit in journal →')}</div>${dsPlanHTML(p,go)}${notes}</div>
     <div class="pm-card"><div class="ds-h">Outcome of the day</div>${mkBlockHTML('note')}</div>
   </div>`;
 }
-function setQuickNote(id,v){const t=trades.find(x=>x.id===id);if(!t)return;v=v.trim();if(v)t.quickNote=v;else delete t.quickNote;saveTrades();}
+// Summary table edits the trade's own notes (the same ones as Trade Notes in the trade form / panel)
+function tradeNoteText(t){return[String(t.notes||'').trim(),String(t.quickNote||'').trim()].filter(Boolean).join('\n');}
+function setTradeNote(id,v){const t=trades.find(x=>x.id===id);if(!t)return;t.notes=v.trim();delete t.quickNote;saveTrades();}
 function drawDayChart(dt){
   let c=0;const data=[0,...dt.map(t=>+(c+=t.pnl).toFixed(2))];
   dayChart=new Chart(document.getElementById('dayC'),{type:'line',
