@@ -4353,6 +4353,8 @@ function mkLabel(scope,v){
 function mkOpen(src){if(!src)return;let l=document.getElementById('mkLight');if(!l){l=document.createElement('div');l.id='mkLight';l.className='mk-light';l.onclick=()=>l.classList.remove('open');l.innerHTML='<img alt="">';document.body.appendChild(l);}l.querySelector('img').src=src;l.classList.add('open');}
 function mkDragAttrs(scope){return`ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="event.preventDefault();event.stopPropagation();this.classList.remove('drag');mkAddFiles('${scope}',event.dataTransfer.files)"`;}
 function mkFileBtn(lbl,cls,onchange){return`<div class="${cls} file-input-btn">${lbl}<input type="file" accept="image/*" multiple onchange="${onchange};this.value=''"></div>`;}
+// Chart boxes with the tidy layout: no label, + opens the add menu
+function mkClean(scope){return scope==='pm'||scope==='note';}
 function mkBlockHTML(scope){
   const o=mkObj(scope)||{},cs=o.charts||[],sm=scope==='tr'||scope==='mt'?' sm':'';
   const fileBtn=(lbl,cls)=>mkFileBtn(lbl,cls,`mkAddFiles('${scope}',this.files)`);
@@ -4362,7 +4364,7 @@ function mkBlockHTML(scope){
       <span>${MK_TEXT[scope][1]}</span>
       <div class="mk-add">${fileBtn('Choose image','btn primary')}
         <input type="text" placeholder="https://www.tradingview.com/x/…" onkeydown="if(event.key==='Enter')mkAddUrl('${scope}',this.value)">
-        ${scope==='pm'?'':`<button class="btn" onclick="mkAddUrl('${scope}',this.previousElementSibling.value)">Embed link</button>`}</div>
+        ${mkClean(scope)?'':`<button class="btn" onclick="mkAddUrl('${scope}',this.previousElementSibling.value)">Embed link</button>`}</div>
     </div></div>`;
   const i=Math.min(mkSel[scope],cs.length-1),c=cs[i],src=mkSrc(c);
   return`<div class="mk${sm}" id="mk-${scope}">
@@ -4371,10 +4373,10 @@ function mkBlockHTML(scope){
       <div class="mk-tools"><button onclick="mkOpen(document.querySelector('#mk-${scope} .mk-img')?.src)">⤢${sm?'':' Full screen'}</button>${fileBtn('+ Add','')}<button onclick="mkRemove('${scope}',this)">✕ Remove</button></div>
     </div>
     <div class="mk-bar">
-      ${scope==='pm'?'':`<input class="mk-label" value="${esc(c.label||'')}" placeholder="Label, e.g. NQ Daily / 4H" oninput="mkLabel('${scope}',this.value)">`}
-      <div class="mk-thumbs">${cs.map((x,j)=>`<button class="mk-thumb${j===i?' on':''}" onclick="mkPick('${scope}',${j})"><img data-mk="${x.kind==='img'?x.id:''}"${mkSrc(x)?` src="${esc(mkSrc(x))}"`:''} alt="">${x.label?`<i>${esc(x.label)}</i>`:'<i></i>'}</button>`).join('')}${scope==='pm'?`<button type="button" class="mk-thumb add" title="Add another chart" onclick="mkAddMenu('${scope}',this)">+</button>`:mkFileBtn('+','mk-thumb add',`mkAddFiles('${scope}',this.files)`).replace('<div ','<div title="Add more images" ')}</div>
+      ${mkClean(scope)?'':`<input class="mk-label" value="${esc(c.label||'')}" placeholder="Label, e.g. NQ Daily / 4H" oninput="mkLabel('${scope}',this.value)">`}
+      <div class="mk-thumbs">${cs.map((x,j)=>`<button class="mk-thumb${j===i?' on':''}" onclick="mkPick('${scope}',${j})"><img data-mk="${x.kind==='img'?x.id:''}"${mkSrc(x)?` src="${esc(mkSrc(x))}"`:''} alt="">${x.label?`<i>${esc(x.label)}</i>`:'<i></i>'}</button>`).join('')}${mkClean(scope)?`<button type="button" class="mk-thumb add" title="Add another chart" onclick="mkAddMenu('${scope}',this)">+</button>`:mkFileBtn('+','mk-thumb add',`mkAddFiles('${scope}',this.files)`).replace('<div ','<div title="Add more images" ')}</div>
     </div>
-    ${scope==='pm'?'':`<div class="mk-more">
+    ${mkClean(scope)?'':`<div class="mk-more">
       <span>${cs.length} image${cs.length!==1?'s':''} · drop, paste or tap + to add more</span>
       <input type="text" placeholder="or paste a TradingView / image link" onkeydown="if(event.key==='Enter')mkAddUrl('${scope}',this.value)">
       <button class="btn" onclick="mkAddUrl('${scope}',this.previousElementSibling.value)">Embed link</button>
