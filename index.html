@@ -839,14 +839,6 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .lv-pf input{flex:1;min-width:0;height:32px;font-size:12px;}.lv-pf .btn{height:32px;font-size:12px;padding:0 12px;}
 .lv-mc{width:100%;height:34px;margin-top:4px;border-radius:8px;border:1px dashed var(--border2);background:none;color:var(--accent);font-family:var(--font-d);font-size:12.5px;font-weight:700;cursor:pointer;}
 .lv-mc:hover{border-color:var(--accent);}
-.gp-sc{display:grid;grid-template-columns:64px 1fr 16px 1fr 30px;gap:6px;align-items:center;padding:6px;border-radius:10px;border:1px solid var(--border);border-left:4px solid var(--sc);margin-bottom:6px;--sc:var(--text3);}
-.gp-sc.bull{--sc:var(--green);background:color-mix(in srgb,var(--green) 5%,transparent);}.gp-sc.bear{--sc:var(--red);background:color-mix(in srgb,var(--red) 5%,transparent);}
-.gp-dir{height:34px;border-radius:8px;border:none;background:color-mix(in srgb,var(--sc) 16%,transparent);color:var(--sc);font-family:var(--font-d);font-weight:800;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px;}
-.gp-if{display:flex;align-items:center;gap:6px;min-width:0;}
-.gp-if i{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.5px;color:var(--text3);}
-.gp-if input{flex:1;min-width:0;height:34px;font-size:12.5px;}
-.gp-arr{color:var(--sc);font-weight:800;text-align:center;}
-@media(max-width:900px){.gp-sc{grid-template-columns:64px 1fr 30px;}.gp-sc .gp-arr{display:none;}.gp-sc .gp-if:nth-of-type(2){grid-column:2/3;}}
 .lv-empty{font-size:12px;color:var(--text3);padding:10px;border:1px dashed var(--border2);border-radius:10px;}
 @media(max-width:520px){.lv-row{grid-template-columns:22px 1fr 92px 30px;}}
 .pm-levels{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-bottom:10px;}
@@ -2870,8 +2862,6 @@ function daySummaryHTML(key,dt){
   if(RV[p.review]||tx(p.reviewWhy))secs.push(['Did I follow my plan?',`<div class="ds-t">${RV[p.review]?`<span class="ds-rv ${p.review}">${RV[p.review]}</span>`:''}${esc(tx(p.reviewWhy))}</div>`]);
   [['conditionWhy','Market context'],['biasWhy','Bias'],['news','News & events'],['setup','Game plan'],['scenarios','Scenarios'],['levels','Level notes'],['stopRule','Stop rule']]
     .forEach(([f,l])=>{if(tx(p[f]))secs.push([`Premarket · ${l}`,`<div class="ds-t">${esc(tx(p[f]))}</div>`]);});
-  const sc=(Array.isArray(p.scen)?p.scen:[]).filter(x=>tx(x.if)||tx(x.then));
-  if(sc.length)secs.push(['Premarket · If / then',`<ul class="ds-ul">${sc.map(x=>{const d=GP_DIR[x.dir]||GP_DIR.flat;return`<li><b style="color:${x.dir==='long'?'var(--green)':x.dir==='short'?'var(--red)':'var(--text3)'}">${d[0]} ${d[1]}</b> · If ${esc(tx(x.if))} → ${esc(tx(x.then))}</li>`;}).join('')}</ul>`]);
   const tn=dt.filter(t=>tx(t.notes)||tx(t.quickNote));
   if(tn.length)secs.push(['Trade notes',tn.map(t=>`<div class="ds-t" style="margin-bottom:6px"><b>${ftime(t.date)} · ${esc(t.symbol)} ${t.direction}</b>${t.pnl!=null?` <span style="color:${t.pnl>=0?'var(--green)':'var(--red)'}">${fmoney(t.pnl)}</span>`:''}<br>${esc([tx(t.quickNote),tx(t.notes)].filter(Boolean).join('\n'))}</div>`).join('')]);
   const notes=secs.length?secs.map(([l,h])=>`<div class="ds-sec"><div class="ds-l">${esc(l)}</div>${h}</div>`).join('')
@@ -3553,26 +3543,6 @@ function pmCtxAuto(){
   pmCtxRender();
 }
 
-/* ── Game plan (premarket card 6): if / then scenario cards ── */
-const GP_DIR={long:['▲','Long','bull'],short:['▼','Short','bear'],flat:['■','Flat','neu']};
-function gpScenHTML(p){
-  const L=Array.isArray(p.scen)?p.scen:[];
-  return(L.map(x=>{const d=GP_DIR[x.dir]||GP_DIR.flat;return`<div class="gp-sc ${d[2]}" data-id="${x.id}">
-    <button type="button" class="gp-dir" title="Tap to switch Long / Short / Flat" onclick="gpScenDir('${x.id}')">${d[0]}<span>${d[1]}</span></button>
-    <div class="gp-if"><i>IF</i><input value="${esc(x.if||'')}" placeholder="Price does…" oninput="gpScenSet('${x.id}','if',this.value)"></div>
-    <span class="gp-arr">→</span>
-    <div class="gp-if"><i>THEN</i><input value="${esc(x.then||'')}" placeholder="I will…" oninput="gpScenSet('${x.id}','then',this.value)"></div>
-    <button type="button" class="lv-del" title="Remove" onclick="gpScenDel('${x.id}')">✕</button></div>`;}).join('')||'<div class="lv-empty">No scenarios yet. Add one for each way the day could go.</div>')
-    +`<button type="button" class="btn lv-add" onclick="gpScenAdd()">+ Add scenario</button>`;
-}
-function gpRender(){const s=document.getElementById('gpScen');if(s)s.innerHTML=gpScenHTML(pmGet());}
-function gpOwn(p){if(!Array.isArray(p.scen))p.scen=[];return p.scen;}
-function gpTouch(p){p.updated=new Date().toISOString();saveDayData();gpRender();}
-function gpScenAdd(){const p=pmGet(),x={id:stUid(),dir:p.condition==='imbUp'?'long':p.condition==='imbDown'?'short':'flat',if:'',then:''};gpOwn(p).push(x);gpTouch(p);document.querySelector(`#gpScen [data-id="${x.id}"] .gp-if input`)?.focus();}
-function gpScenDir(id){const p=pmGet(),x=gpOwn(p).find(r=>r.id===id);if(!x)return;const k=Object.keys(GP_DIR);x.dir=k[(k.indexOf(x.dir)+1)%k.length];gpTouch(p);}
-function gpScenDel(id){const p=pmGet();p.scen=gpOwn(p).filter(r=>r.id!==id);if(!p.scen.length)delete p.scen;gpTouch(p);}
-function gpScenSet(id,k,v){queueDaySave(()=>{const p=pmGet(),x=gpOwn(p).find(r=>r.id===id);if(x){x[k]=v;p.updated=new Date().toISOString();}});}
-
 /* ── Mindset check (premarket card 1): sleep hours, a focus test and a money / ego check → trade or sit out ── */
 const MIND_ROWS=[['sleep','😴','Sleep'],['focus','🎯','Focus'],['mood','💰','Money mood']];
 const MIND_COLS=['#f0575a','#f07a3c','#e8a93a','#a3c93a','#2db87d'];
@@ -3880,11 +3850,10 @@ function planViewHTML(key){
       </div>
       <div class="pm-card full">
         <div class="pm-h"><span class="n">6</span>Game plan</div>
-        <div class="pm-levels" style="grid-template-columns:1fr;gap:12px">
+        <div class="pm-levels" style="grid-template-columns:1fr 1fr;gap:12px">
           <div class="fg"><label>A+ setup I'm waiting for</label>${ta('setup','e.g. Opening range break and retest of ONH, with volume',3)}</div>
+          <div class="fg"><label>If / then scenarios</label>${ta('scenarios','If we accept back inside value → target the POC, then VAL.\nIf we hold above VAH → look for longs on pullbacks to it.',3)}</div>
         </div>
-        <div class="fg" style="margin-top:12px"><label>If / then scenarios · tap the tag to switch Long / Short / Flat</label><div id="gpScen">${gpScenHTML(p)}</div>
-          ${(p.scenarios||'').trim()?`<div style="margin-top:10px"><label style="font-size:12px;color:var(--text3)">Earlier scenario notes</label>${ta('scenarios','',2)}</div>`:''}</div>
       </div>
       <div class="pm-card">
         <div class="pm-h"><span class="n">7</span>Pre-session checklist</div>
