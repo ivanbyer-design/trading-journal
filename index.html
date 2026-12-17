@@ -822,13 +822,18 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .lv-tag.val,.lv-name.val{background:var(--red-dim);color:var(--red);}
 .lv-name.vah,.lv-name.poc,.lv-name.val{font-weight:800;border-color:currentColor;}
 #pmLvls:empty{display:none;}
+.lv-pop{position:fixed;z-index:1300;width:300px;max-height:70vh;overflow:auto;background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:8px;box-shadow:var(--shadow,0 10px 30px rgba(0,0,0,.35));}
+.lv-mg{padding:4px 2px 6px;}.lv-mg small{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);padding:2px 4px 5px;}
+.lv-mg>div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;}
+.lv-mi{display:flex;align-items:center;gap:6px;height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-family:var(--font-d);font-size:12.5px;font-weight:700;cursor:pointer;--lc:var(--text3);}
+.lv-mi.vah{--lc:var(--green);}.lv-mi.poc{--lc:var(--yellow);}.lv-mi.val{--lc:var(--red);}
+.lv-mi i{width:8px;height:8px;border-radius:50%;background:var(--lc);flex-shrink:0;}
+.lv-mi span{margin-left:auto;color:var(--lc);}
+.lv-mi:hover{border-color:var(--lc);background:color-mix(in srgb,var(--lc) 10%,transparent);}
+.lv-mi.on{border-color:var(--lc);background:color-mix(in srgb,var(--lc) 14%,transparent);}
+.lv-mc{width:100%;height:34px;margin-top:4px;border-radius:8px;border:1px dashed var(--border2);background:none;color:var(--accent);font-family:var(--font-d);font-size:12.5px;font-weight:700;cursor:pointer;}
+.lv-mc:hover{border-color:var(--accent);}
 .lv-empty{font-size:12px;color:var(--text3);padding:10px;border:1px dashed var(--border2);border-radius:10px;}
-.lv-quick{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
-.lv-chip{height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-family:var(--font-d);font-size:12px;font-weight:700;cursor:pointer;}
-.lv-chip:hover{border-color:var(--accent);color:var(--accent);}
-.lv-chip.sup{border-color:var(--red);color:var(--red);}.lv-chip.sup:hover{background:var(--red-dim);}
-.lv-chip.dem{border-color:var(--green);color:var(--green);}.lv-chip.dem:hover{background:var(--green-dim);}
-.lv-chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
 @media(max-width:520px){.lv-row{grid-template-columns:22px 1fr 92px 30px;}}
 .pm-levels{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-bottom:10px;}
 .pm-levels label,.pm-risk label,.pm .fg>label{text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:var(--text2);}
@@ -3389,16 +3394,33 @@ function pmLvlsHTML(p){
   const fixed=lvFixOn(p).map(([f,l,t])=>`<div class="lv-row"><span class="lv-tag ${t}">${l}</span>
   <input class="lv-px" type="number" inputmode="decimal" step="any" data-f="${f}" value="${esc(p[f]??'')}" placeholder="Price" oninput="pmSet('${f}',this.value)" onkeydown="pmLvlNext(event,this)">
   <button type="button" class="lv-del" title="Remove level" onclick="pmLvlFixDel('${f}')">✕</button></div>`).join('');
-  const own=pmLvls(p);if(!fixed&&!own.length)return'<div class="lv-empty">No levels yet. Tap the levels you want to watch below.</div>';
+  const own=pmLvls(p);if(!fixed&&!own.length)return'<div class="lv-empty">No levels yet. Use <b>+ Add level</b> to pick the levels you want to watch.</div>';
   return fixed+own.map(x=>`<div class="lv-row" data-id="${x.id}">
   <input class="lv-name ${lvTag(x.name)}" value="${esc(x.name||'')}" placeholder="e.g. PWVAH" oninput="pmLvlSet('${x.id}','name',this.value);this.className='lv-name '+lvTag(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.focus()}">
   <input class="lv-px" type="number" inputmode="decimal" step="any" value="${esc(x.price??'')}" placeholder="Price" oninput="pmLvlSet('${x.id}','price',this.value)" onkeydown="pmLvlNext(event,this)">
   <button type="button" class="lv-del" title="Remove level" onclick="pmLvlDel('${x.id}')">✕</button></div>`).join('');
 }
 const LV_QUICK=[['PWVAH','PWVAH'],['PWPOC','PWPOC'],['PWVAL','PWVAL'],['wVAH','wVAH'],['wPOC','wPOC'],['wVAL','wVAL']];
-function pmLvlQuickHTML(p){const have=new Set(pmLvls(p).map(x=>(x.name||'').trim().toLowerCase())),fon=new Set(lvFixOn(p).map(x=>x[0]));
-  return LV_FIXED.map(([f,l])=>`<button type="button" class="lv-chip${fon.has(f)?' on':''}" onclick="pmLvlFixAdd('${f}')">${fon.has(f)?'✓':'+'} ${l}</button>`).join('')+LV_QUICK.map(([s,n])=>`<button type="button" class="lv-chip${have.has(n.toLowerCase())?' on':''}" title="${n}" onclick="pmLvlQuick('${n}')">${have.has(n.toLowerCase())?'✓':'+'} ${s}</button>`).join('')
-    +`<button type="button" class="lv-chip sup" onclick="pmLvlZoneAdd('Supply')">+ Supply</button><button type="button" class="lv-chip dem" onclick="pmLvlZoneAdd('Demand')">+ Demand</button>`;}
+// "+ Add level" dropdown: every preset level, grouped; ✓ = already on the list
+function pmLvlMenu(btn){
+  lvPopClose();const p=pmGet(),have=new Set(pmLvls(p).map(x=>(x.name||'').trim().toLowerCase())),fon=new Set(lvFixOn(p).map(x=>x[0]));
+  const fx=f=>{const [k,l,t]=LV_FIXED.find(x=>x[0]===f);return`<button type="button" class="lv-mi ${t}${fon.has(k)?' on':''}" onclick="lvPopClose();pmLvlFixAdd('${k}')"><i></i>${l}<span>${fon.has(k)?'✓':''}</span></button>`;};
+  const qk=n=>`<button type="button" class="lv-mi ${lvTag(n)}${have.has(n.toLowerCase())?' on':''}" onclick="lvPopClose();pmLvlQuick('${n}')"><i></i>${n}<span>${have.has(n.toLowerCase())?'✓':''}</span></button>`;
+  const grp=(t,items)=>`<div class="lv-mg"><small>${t}</small><div>${items}</div></div>`;
+  const pop=document.createElement('div');pop.id='lvPop';pop.className='lv-pop';
+  pop.innerHTML=grp('Yesterday',['vah','poc','val'].map(fx).join(''))+grp('Overnight',['onVah','onPoc','onVal'].map(fx).join(''))
+    +grp('Previous week',['PWVAH','PWPOC','PWVAL'].map(qk).join(''))+grp('This week',['wVAH','wPOC','wVAL'].map(qk).join(''))
+    +grp('Zones',`<button type="button" class="lv-mi val" onclick="lvPopClose();pmLvlZoneAdd('Supply')"><i></i>Supply<span></span></button><button type="button" class="lv-mi vah" onclick="lvPopClose();pmLvlZoneAdd('Demand')"><i></i>Demand<span></span></button>`)
+    +`<button type="button" class="lv-mc" onclick="lvPopClose();pmLvlAdd()">✎ Custom level…</button>`;
+  document.body.appendChild(pop);
+  const r=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+  pop.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
+  pop.style.top=(r.bottom+6+h>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px';
+  setTimeout(()=>{document.addEventListener('mousedown',lvPopOutside);document.addEventListener('keydown',lvPopEsc);},0);
+}
+function lvPopOutside(e){const p=document.getElementById('lvPop');if(p&&!p.contains(e.target))lvPopClose();}
+function lvPopEsc(e){if(e.key==='Escape')lvPopClose();}
+function lvPopClose(){document.getElementById('lvPop')?.remove();document.removeEventListener('mousedown',lvPopOutside);document.removeEventListener('keydown',lvPopEsc);}
 // Supply / Demand: you can have several, so each tap adds a new row
 function pmLvlZoneAdd(name){const p=pmGet(),x={id:stUid(),name,price:''};pmLvlsOwn(p).push(x);p.updated=new Date().toISOString();saveDayData();pmLvlRender();document.querySelector(`#pmLvls .lv-row[data-id="${x.id}"] .lv-px`)?.focus();}
 function pmLvlQuick(name){
@@ -3406,7 +3428,7 @@ function pmLvlQuick(name){
   if(!x){x=L.find(r=>!(r.name||'').trim()&&!String(r.price??'').trim());if(x)x.name=name;else L.push(x={id:stUid(),name,price:''});if(x.id==='_new')x.id=stUid();p.updated=new Date().toISOString();saveDayData();}
   pmLvlRender();document.querySelector(`#pmLvls .lv-row[data-id="${x.id}"] .lv-px`)?.focus();
 }
-function pmLvlRender(focusLast){const el=document.getElementById('pmLvls');if(!el)return;el.innerHTML=pmLvlsHTML(pmGet());const q=document.getElementById('pmLvlQuick');if(q)q.innerHTML=pmLvlQuickHTML(pmGet());if(focusLast){const n=el.querySelectorAll('.lv-name');n[n.length-1]?.focus();}}
+function pmLvlRender(focusLast){const el=document.getElementById('pmLvls');if(!el)return;el.innerHTML=pmLvlsHTML(pmGet());if(focusLast){const n=el.querySelectorAll('.lv-name');n[n.length-1]?.focus();}}
 function pmLvlSet(id,k,v){queueDaySave(()=>{const p=pmGet(),x=pmLvlsOwn(p).find(x=>x.id===id);if(x){x[k]=v;p.updated=new Date().toISOString();}});}
 function pmLvlAdd(){const p=pmGet();pmLvlsOwn(p).push({id:stUid(),name:'',price:''});p.updated=new Date().toISOString();saveDayData();pmLvlRender(true);}
 function pmLvlDel(id){const p=pmGet();p.lvls=pmLvlsOwn(p).filter(x=>x.id!==id);if(!p.lvls.length)delete p.lvls;p.updated=new Date().toISOString();saveDayData();pmLvlRender();}
@@ -3790,8 +3812,7 @@ function planViewHTML(key){
       <div class="pm-card">
         <div class="pm-h"><span class="n">3</span>Key levels</div>
         <div class="lv-list" id="pmLvls">${pmLvlsHTML(p)}</div>
-        <div class="lv-quick" id="pmLvlQuick">${pmLvlQuickHTML(p)}</div>
-        <button type="button" class="btn lv-add" onclick="pmLvlAdd()">+ Add level</button>
+        <button type="button" class="btn lv-add" onclick="pmLvlMenu(this)">+ Add level ▾</button>
         ${(p.levels||'').trim()?`<div class="fg" style="margin-top:10px"><label>Level notes</label>${ta('levels','Anything else about today\'s levels…',2)}</div>`:''}
       </div>
       <div class="pm-card nw-wrap pm-news">
