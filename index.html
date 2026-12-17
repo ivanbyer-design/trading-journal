@@ -628,25 +628,7 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .ds-h a{font-size:12px;font-weight:600;color:var(--accent);text-decoration:none;}
 .dsp{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);}
 .dsp .ds-l{display:flex;justify-content:space-between;}.dsp .ds-l a{text-transform:none;letter-spacing:0;font-size:11.5px;color:var(--accent);text-decoration:none;}
-.dsp-empty{font-size:12px;color:var(--text3);}.dsp-empty a{color:var(--accent);}
-.dsp-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;}
-.dsp-t{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:9px;border:1px solid var(--border);min-width:0;--gc:var(--text3);}
-.dsp-t>span{width:26px;height:26px;border-radius:7px;background:var(--gc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;}
-.dsp-t small{display:block;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);}
-.dsp-t b{display:block;font-size:12px;font-weight:800;color:var(--gc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.dsp-t>div{min-width:0;}
-.dsp-t.long,.dsp-t.m-go{--gc:var(--green);background:var(--green-dim);border-color:var(--green);}
-.dsp-t.short,.dsp-t.m-out{--gc:var(--red);background:var(--red-dim);border-color:var(--red);}
-.dsp-t.fade{--gc:var(--accent);background:var(--accent-soft);border-color:var(--accent);}
-.dsp-t.m-light{--gc:var(--yellow);background:var(--yellow-dim);border-color:var(--yellow);}
-.dsp-t.none b,.dsp-t.m-wait b{color:var(--text3);}
-.dsp-row{display:flex;gap:8px;align-items:flex-start;margin-top:6px;}
-.dsp-row label{width:54px;flex-shrink:0;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--text3);padding-top:4px;}
-.dsp-row>div{display:flex;flex-wrap:wrap;gap:4px;}
-.dsp-c{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:10px;background:var(--border);color:var(--text2);}
-.dsp-c.bull{background:var(--green-dim);color:var(--green);}.dsp-c.bear{background:var(--red-dim);color:var(--red);}
-.dsp-lv{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:10px;background:var(--border);color:var(--text2);}.dsp-lv b{color:var(--text);margin-left:2px;}
-.dsp-lv.vah{background:var(--green-dim);color:var(--green);}.dsp-lv.poc{background:var(--yellow-dim);color:var(--yellow);}.dsp-lv.val{background:var(--red-dim);color:var(--red);}
+.dsp-k{font-size:12px;font-weight:700;color:var(--text);margin:8px 0 3px;}
 .ds-sec+.ds-sec{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
 .ds-l{font-family:var(--font-d);font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);margin-bottom:5px;}
 .ds-t{font-size:13px;color:var(--text2);line-height:1.55;white-space:pre-wrap;word-break:break-word;}
@@ -2946,7 +2928,7 @@ function daySummaryHTML(key,dt){
   if(lines.length)secs.push(['Journal notes',`<ul class="ds-ul">${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`]);
   const RV={yes:'Yes',partly:'Partly',no:'No'};
   if(RV[p.review]||tx(p.reviewWhy))secs.push(['Did I follow my plan?',`<div class="ds-t">${RV[p.review]?`<span class="ds-rv ${p.review}">${RV[p.review]}</span>`:''}${esc(tx(p.reviewWhy))}</div>`]);
-  [['conditionWhy','Market context'],['biasWhy','Bias'],['news','News & events'],['setup','Game plan'],['scenarios','Scenarios'],['levels','Level notes'],['stopRule','Stop rule']]
+  [['conditionWhy','Market context'],['biasWhy','Bias'],['news','News & events'],['levels','Level notes'],['stopRule','Stop rule']]
     .forEach(([f,l])=>{if(tx(p[f]))secs.push([`Premarket · ${l}`,`<div class="ds-t">${esc(tx(p[f]))}</div>`]);});
   const tn=dt.filter(t=>tx(t.notes)||tx(t.quickNote));
   if(tn.length)secs.push(['Trade notes',tn.map(t=>`<div class="ds-t" style="margin-bottom:6px"><b>${ftime(t.date)} · ${esc(t.symbol)} ${t.direction}</b>${t.pnl!=null?` <span style="color:${t.pnl>=0?'var(--green)':'var(--red)'}">${fmoney(t.pnl)}</span>`:''}<br>${esc([tx(t.quickNote),tx(t.notes)].filter(Boolean).join('\n'))}</div>`).join('')]);
@@ -3486,22 +3468,13 @@ function pmLvlFixAdd(f){const p=pmGet(),on=new Set(p.lvOn||[]);if(!on.has(f)&&St
 function pmLvlFixDel(f){const p=pmGet();p.lvOn=(p.lvOn||[]).filter(x=>x!==f);if(!p.lvOn.length)delete p.lvOn;delete p[f];p.updated=new Date().toISOString();saveDayData();pmLvlRender();if(f==='vah'||f==='val'||f==='poc')pmCtxRender();}
 // Enter in a price box jumps to the next price box
 function pmLvlNext(e,el){if(e.key!=='Enter')return;e.preventDefault();const all=[...document.querySelectorAll('.lv-px')],n=all[all.indexOf(el)+1];if(n)n.focus();else pmLvlAdd();}
-// Day pop-up: a compact summary of the premarket plan, shown above the journal notes
+// Day pop-up: the day's game plan (A+ setup + if / then scenarios), shown above the journal notes
 function dsPlanHTML(p,go){
-  if(!pmHasContent(p))return`<div class="dsp dsp-empty">No premarket plan for this day. ${go('plan','Make one →')}</div>`;
-  const m=pmMindCall(p),pl=CTX_PLAY[p.condition],r=pmRiskNums(p),on=new Set(p.checklist||[]),ck=PM_CHECKLIST.filter((_,i)=>on.has(i)).length;
-  const tile=(cls,ic,l,v)=>`<div class="dsp-t ${cls}"><span>${ic}</span><div><small>${l}</small><b>${v}</b></div></div>`;
-  const va={above:'Above yVAH',inside:'Inside value',below:'Below yVAL'}[p.vaPos],vx=VIX_REG.find(x=>x[0]===p.vix);
-  const chips=[va&&`<span class="dsp-c ${p.vaPos==='above'?'bull':p.vaPos==='below'?'bear':''}">${va}</span>`,
-    p.vsClose&&`<span class="dsp-c ${p.vsClose==='above'?'bull':'bear'}">${p.vsClose==='above'?'▲ Above':'▼ Below'} close</span>`,
-    vx&&`<span class="dsp-c">VIX ${vx[1]}</span>`].filter(Boolean).join('');
-  const lv=[...lvFixOn(p).filter(([f])=>String(p[f]??'').trim()).map(([f,l,t])=>[l,p[f],t]),
-    ...pmLvls(p).filter(x=>(x.name||'').trim()&&String(x.price??'').trim()).map(x=>[x.name,x.price,lvCls(x.name)])];
-  const lvH=lv.length?`<div class="dsp-row"><label>Levels</label><div>${lv.map(([n,v,t])=>`<span class="dsp-lv ${t}">${esc(n)} <b>${ctxNum(v)||esc(v)}</b></span>`).join('')}</div></div>`:'';
-  const risk=r.maxLoss?`<div class="dsp-row"><label>Risk</label><div><span class="dsp-c bear">Max loss ${fmoney(r.maxLoss,0)}</span>${r.target?`<span class="dsp-c bull">Target ${fmoney(r.target,0)}</span>`:''}${p.riskMode?`<span class="dsp-c">${p.riskMode==='static'?`Static${r.stop?' · '+r.stop+' pt stop':''}`:'Dynamic'}</span>`:''}<span class="dsp-c">${r.splits.map((v,i)=>`L${i+1} ${fmoney(v,0)}`).join(' · ')}</span></div></div>`:'';
-  return`<div class="dsp"><div class="ds-l">Premarket plan ${go('plan','Open →')}</div>
-    <div class="dsp-tiles">${tile('m-'+m.k,m.ic,'Mindset',m.k==='wait'?'Not finished':m.t.replace('. Trade your plan','')+` · ${m.sc}/15`)}${tile(pl?pl.k:'none',pl?pl.ic:'?','Playbook',pl?pl.t:'Not set')}${tile(ck===PM_CHECKLIST.length?'m-go':'none',ck===PM_CHECKLIST.length?'✅':'☑','Checklist',`${ck} / ${PM_CHECKLIST.length}`)}</div>
-    ${chips?`<div class="dsp-row"><label>Context</label><div>${chips}</div></div>`:''}${lvH}${risk}</div>`;
+  const setup=String(p.setup||'').trim(),sc=String(p.scenarios||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!setup&&!sc.length)return'';
+  return`<div class="dsp"><div class="ds-l">Game plan ${go('plan','Open →')}</div>
+    ${setup?`<div class="dsp-k">🎯 A+ setup</div><div class="ds-t">${esc(setup)}</div>`:''}
+    ${sc.length?`<div class="dsp-k">🔀 If / then</div><ul class="ds-ul">${sc.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}</div>`;
 }
 function pmLvls(p){return Array.isArray(p.lvls)?p.lvls:[];}
 function pmLvlsOwn(p){if(!Array.isArray(p.lvls))p.lvls=[];return p.lvls;}
