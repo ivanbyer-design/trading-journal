@@ -816,6 +816,12 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .va-side{flex:1;min-width:0;}
 .va-pos .pm-seg button{min-width:0;height:32px;font-size:12px;}
 .va-note{font-size:12px;color:var(--text3);margin-top:6px;line-height:1.4;}
+.lv-row.more{grid-template-columns:96px 1fr auto 30px;}
+.lv-zone{display:flex;gap:3px;}
+.lv-zone button{height:32px;padding:0 9px;border-radius:8px;border:1px solid var(--border2);background:var(--surface);color:var(--text3);font-family:var(--font-d);font-size:11.5px;font-weight:700;cursor:pointer;}
+.lv-zone .sup:hover,.lv-zone .sup.on{border-color:var(--red);color:var(--red);}.lv-zone .sup.on{background:var(--red-dim);}
+.lv-zone .dem:hover,.lv-zone .dem.on{border-color:var(--green);color:var(--green);}.lv-zone .dem.on{background:var(--green-dim);}
+@media(max-width:600px){.lv-row.more{grid-template-columns:1fr 1fr 30px;}.lv-row.more .lv-zone{grid-column:1/3;grid-row:2;}}
 .lv-grp{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);margin:12px 0 6px;}
 .pm-h+.lv-grp{margin-top:0;}
 .lv-tag{height:32px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800;letter-spacing:.3px;}
@@ -3381,10 +3387,13 @@ function pmLvlNext(e,el){if(e.key!=='Enter')return;e.preventDefault();const all=
 function pmLvls(p){return Array.isArray(p.lvls)?p.lvls:[];}
 function pmLvlsOwn(p){if(!Array.isArray(p.lvls))p.lvls=[];return p.lvls;}
 function lvTag(name){const n=(name||'').toLowerCase(),tok=n.split(/[^a-z]+/),has=k=>tok.some(t=>new RegExp('^[a-z]{0,3}'+k+'$').test(t));return has('vah')||/value area high/.test(n)?'vah':has('poc')?'poc':has('val')||/value area low/.test(n)?'val':'';}
-function pmLvlsHTML(p){return pmLvls(p).map(x=>`<div class="lv-row" data-id="${x.id}">
-  <input class="lv-name ${lvTag(x.name)}" value="${esc(x.name||'')}" placeholder="e.g. PWVAH" oninput="pmLvlSet('${x.id}','name',this.value);this.className='lv-name '+lvTag(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.focus()}">
+function lvCls(x){return x.zone==='supply'?'val':x.zone==='demand'?'vah':lvTag(x.name);} // supply = red, demand = green
+function pmLvlsHTML(p){return pmLvls(p).map(x=>`<div class="lv-row more" data-id="${x.id}">
+  <input class="lv-name ${lvCls(x)}" value="${esc(x.name||'')}" placeholder="e.g. PWVAH" oninput="pmLvlSet('${x.id}','name',this.value);this.className='lv-name '+(${x.zone?`'${lvCls(x)}'`:'lvTag(this.value)'})" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.focus()}">
   <input class="lv-px" type="number" inputmode="decimal" step="any" value="${esc(x.price??'')}" placeholder="Price" oninput="pmLvlSet('${x.id}','price',this.value)" onkeydown="pmLvlNext(event,this)">
+  <div class="lv-zone"><button type="button" class="sup${x.zone==='supply'?' on':''}" onclick="pmLvlZone('${x.id}','supply')">Supply</button><button type="button" class="dem${x.zone==='demand'?' on':''}" onclick="pmLvlZone('${x.id}','demand')">Demand</button></div>
   <button type="button" class="lv-del" title="Remove level" onclick="pmLvlDel('${x.id}')">✕</button></div>`).join('');}
+function pmLvlZone(id,z){const p=pmGet(),x=pmLvlsOwn(p).find(r=>r.id===id);if(!x)return;x.zone=x.zone===z?'':z;if(!x.zone)delete x.zone;p.updated=new Date().toISOString();saveDayData();pmLvlRender();}
 const LV_QUICK=[['PWVAH','PWVAH'],['PWPOC','PWPOC'],['PWVAL','PWVAL'],['wVAH','wVAH'],['wPOC','wPOC'],['wVAL','wVAL']];
 function pmLvlQuickHTML(p){const have=new Set(pmLvls(p).map(x=>(x.name||'').trim().toLowerCase()));
   return LV_QUICK.map(([s,n])=>`<button type="button" class="lv-chip${have.has(n.toLowerCase())?' on':''}" title="${n}" onclick="pmLvlQuick('${n}')">${have.has(n.toLowerCase())?'✓':'+'} ${s}</button>`).join('');}
