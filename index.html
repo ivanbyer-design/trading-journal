@@ -847,6 +847,7 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .pm-levels label,.pm-risk label,.pm .fg>label{text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:var(--text2);}
 .pm-risk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
 .pm-risk select{width:100%;}
+.pm-risk-note{margin-top:10px;font-size:12px;color:var(--text2);line-height:1.45;padding:8px 10px;border-radius:8px;background:var(--accent-soft);}
 .pm-calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:12px;}
 .pm-calc-c{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:2px;font-family:var(--font-d);min-width:0;}
 .pm-calc-c span{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text3);}
@@ -2910,7 +2911,7 @@ function djOverviewHTML(key){
   return`<div class="pm-h">Today's plan</div>
     <div class="dj-sub">Risk plan</div>
     <div class="dj-kvs">${row('Max loss',m(r.maxLoss),'var(--red)')}${row('Daily target',m(r.target),'var(--green)')}${row('Max losses',p.maxTrades||'—')}
-      ${row('Risk / trade',m(r.perTrade))}</div>
+      ${row('Risk / trade',m(r.perTrade))}${p.riskMode?row('Risk type',p.riskMode==='static'?'Static':'Dynamic'):''}${p.riskMode==='static'?row('Stop',r.stop?`${r.stop} pts`:'—')+row('Size',r.contracts!=null?`${r.contracts} ${p.riskSym||'ES'}`:'—'):''}</div>
     ${djScenHTML(p,r,key)}
     <div class="dj-sub">Market context</div>
     <div class="dj-bias"><div><span>Condition</span>${chip(COND,p.condition)}</div><div><span>Playbook</span>${CTX_PLAY[p.condition]?`<span class="dj-chip ${COND[p.condition][1]}">${CTX_PLAY[p.condition].ic} ${CTX_PLAY[p.condition].t}</span>`:'<span class="dj-chip">Not set</span>'}</div>${p.vix?`<div><span>VIX</span><span class="dj-chip">${VIX_REG.find(x=>x[0]===p.vix)?.[1]||''}</span></div>`:''}${p.vaPos?`<div><span>Vs value area</span><span class="dj-chip ${VA_POS.find(x=>x[0]===p.vaPos)[2]}">${VA_POS.find(x=>x[0]===p.vaPos)[1]}</span></div>`:''}${p.vsClose?`<div><span>Vs yesterday's close</span><span class="dj-chip ${p.vsClose==='above'?'bull':'bear'}">${p.vsClose==='above'?'▲ Above':'▼ Below'}</span></div>`:''}</div>
@@ -2939,7 +2940,7 @@ function djCt(each,allowed,pace){
 }
 // Trade size scenarios from where the day stands now. Sizes pace on target left ÷ losses left, so a big win re-paces the rest.
 function djScenHTML(p,r,key){
-  if(!r.maxLoss||!r.stop)return'';
+  if(!r.maxLoss||!r.stop||p.riskMode==='static')return'';
   const sym=p.riskSym||'ES',each=r.stop*r.pv,lv=dayLive(key,r);
   const live=`<div class="sc-live${lv.pnl>0?' up':lv.pnl<0?' dn':''}"><b>${lv.taken?`${lv.taken} trade${lv.taken>1?'s':''} taken · ${lv.pnl>=0?'+':''}${fmoney(lv.pnl)}`:'No trades yet today'}</b>
     <span>${r.target?`${fmoney(lv.targetLeft)} to target`:'no target set'} · ${fmoney(lv.lossLeft)} loss left · ${lv.lossesLeft} loss${lv.lossesLeft===1?'':'es'} left</span></div>`;
@@ -3746,31 +3747,37 @@ function pmRiskHTML(p){
   const sel=(f,def,ph)=>`<select onchange="pmSet('${f}',this.value);pmRiskRender()" data-r="${f}"><option value="">${ph}</option>${RISK_PCTS.map(v=>`<option value="${v}"${String(p[f]??def)===v?' selected':''}>${v}%</option>`).join('')}</select>`;
   const num=(f,ph)=>`<input type="number" step="any" min="0" data-r="${f}" value="${esc(p[f]??'')}" placeholder="${ph}" oninput="pmSet('${f}',this.value);pmRiskRender()">`;
   const syms=Object.keys(PT_VAL),sym=p.riskSym||'ES';
+  const st=p.riskMode==='static';
   return`<div class="pm-risk">
+      <div class="fg"><label>Risk type</label><select data-r="riskMode" onchange="pmRiskMode(this.value)"><option value="">Select</option><option value="dynamic"${p.riskMode==='dynamic'?' selected':''}>Dynamic</option><option value="static"${st?' selected':''}>Static</option></select></div>
+      ${st?`<div class="fg"><label>Stop size (pts)</label>${num('stopPts','e.g. 6')}</div>`:''}
       <div class="fg"><label>Account size ($)</label>${num('acctSize',String(settings.startingBalance||50000))}</div>
       <div class="fg"><label>Max daily loss</label>${sel('lossPct','','Select %')}</div>
       <div class="fg"><label>Daily target</label>${sel('targetPct','','Select %')}</div>
       <div class="fg"><label>Max losses</label>${num('maxTrades','e.g. 3')}</div>
       <div class="fg"><label>Instrument</label><select data-r="riskSym" onchange="pmSet('riskSym',this.value);pmRiskRender()">${syms.map(x=>`<option${x===sym?' selected':''}>${x}</option>`).join('')}</select></div>
     </div>
-    <div class="pm-calc" id="pmRiskOut">${pmRiskOutHTML(p)}</div>
-`;
+    <div class="pm-risk-note">${p.riskMode==='dynamic'?'⟳ <b>Dynamic:</b> risk per trade is reworked after every trade: loss you have left today ÷ losses you have left.':st?'▬ <b>Static:</b> the same risk and size on every trade, set by your stop size.':'Pick a risk type: dynamic (re-paced after each trade) or static (same size every trade).'}</div>
+    <div class="pm-calc" id="pmRiskOut">${pmRiskOutHTML(p)}</div>`;
 }
 function pmRiskNums(p){
   const acct=+p.acctSize||+settings.startingBalance||50000,lp=+p.lossPct||0,tp=+p.targetPct||0,n=Math.max(1,Math.floor(+p.maxTrades||1));
   const maxLoss=lp?acct*lp/100:(+p.maxLoss||0),target=tp?acct*tp/100:(+p.target||0);
-  const perTrade=maxLoss?maxLoss/n:0,pv=PT_VAL[p.riskSym||'ES']||50,stop=0; // stop size was removed from the plan
+  const perTrade=maxLoss?maxLoss/n:0,pv=PT_VAL[p.riskSym||'ES']||50,stop=p.riskMode==='static'?+p.stopPts||0:0; // stop size only for static risk
   const contracts=perTrade&&stop?Math.floor(perTrade/(stop*pv)+1e-9):null; // whole contracts, never above risk per attempt
   return{acct,maxLoss,target,perTrade,n,stop,pv,contracts,perTradeTarget:target?target/n:0};
 }
 function pmRiskOutHTML(p){
   const r=pmRiskNums(p),m=v=>v?fmoney(v):'—';
   const c=(l,v,col,sub)=>`<div class="pm-calc-c"><span>${l}</span><b${col?` style="color:${col}"`:''}>${v}</b>${sub?`<i>${sub}</i>`:''}</div>`;
+  const ctr=r.contracts==null?'—':r.contracts<1?'0':r.contracts;
   return c('Max loss today',m(r.maxLoss),'var(--red)',p.lossPct?`${p.lossPct}% of ${fmoney(r.acct)}`:'pick a %')
     +c('Daily target',m(r.target),'var(--green)',p.targetPct?`${p.targetPct}% of ${fmoney(r.acct)}`:'pick a %')
     +c('Risk per trade',m(r.perTrade),'',r.maxLoss?`${fmoney(r.maxLoss)} ÷ ${r.n} loss${r.n>1?'es':''}`:'')
+    +(p.riskMode==='static'?c('Max contracts',ctr,r.contracts===0?'var(--red)':'',pmCtrSub(p,r)):'')
     +c('Target per trade',m(r.perTradeTarget),'',r.maxLoss&&r.target?`Target is ${(r.target/r.maxLoss).toFixed(1)}× max loss`:'');
 }
+function pmRiskMode(v){const p=pmGet();p.riskMode=v;p.updated=new Date().toISOString();saveDayData();setDayStatus();const el=document.getElementById('pmRiskBox');if(el)el.innerHTML=pmRiskHTML(p);}
 function pmCtrSub(p,r){
   if(!r.stop)return'enter a stop size';if(!r.perTrade)return'pick a max loss %';
   const each=r.stop*r.pv,exact=r.perTrade/each,ex=+exact.toFixed(2),c=r.contracts;
@@ -3848,7 +3855,7 @@ function planViewHTML(key){
       </div>
       <div class="pm-card full">
         <div class="pm-h"><span class="n">5</span>Risk rules for today</div>
-        ${pmRiskHTML(p)}
+        <div id="pmRiskBox">${pmRiskHTML(p)}</div>
         <div style="margin-top:10px">${ta('stopRule','When do I stop for the day? e.g. 2 losses in a row',2)}</div>
       </div>
       <div class="pm-card full">
