@@ -985,9 +985,8 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .qs span{font-size:10.5px;font-weight:700;color:var(--text3);}
 .qs b{font-size:20px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;}
 .qs b small{font-size:10px;font-weight:700;color:var(--text3);margin-left:2px;}
-.qs{position:relative;}.qs-del{position:absolute;top:1px;right:5px;font-size:13px;color:var(--text3);cursor:pointer;display:none;}.qs.own:hover .qs-del{display:block;}
-.qs-add{border-style:dashed;color:var(--accent);}.qs-add b{color:var(--accent);}
-.qs-add input{width:100%;min-width:0;text-align:center;font-size:15px;font-weight:800;border:none;background:transparent;color:var(--text);padding:2px 0;outline:none;}
+.qs-max{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--text3);text-transform:none;letter-spacing:0;}
+.qs-max select{font-size:12px;font-weight:700;padding:3px 6px;border-radius:7px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);}
 .qs i{font-style:normal;font-size:9.5px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
 .qs.on{border-color:var(--accent);background:rgba(108,93,211,.18);box-shadow:0 0 0 1px var(--accent) inset;}
 .qs.m b{color:#f5a524;} .qs.x b{color:var(--red);} .qs.x{opacity:.7;}
@@ -3251,32 +3250,29 @@ function djStructOutHTML(st){
 function djStep(d){const st=djState(selectedDay);djPos.stop=String(Math.max(st.tick,Math.round((st.stop+d)/st.tick)*st.tick).toFixed(2));djRender('djPos',djPosHTML);}
 // Quick size table: every common stop with its contract count already worked out from the current allowed risk.
 // Eyeball the stop on the chart, tap the matching button. Updates after every logged result.
-const DJ_QS=[1,2,3,4,5,6,7,8,9,10];
-function djQsCustom(){return(settings.djQsCustom||[]).filter(x=>isFinite(x)&&x>0&&!DJ_QS.includes(x)).sort((a,b)=>a-b);}
+// Quick size scale: 10 buttons from max/10 up to the max stop you pick (default 10 pts)
+const DJ_QS_MAX=[5,10,15,20,25,30,40,50];
+function djQsMax(){const v=+settings.djQsMax;return DJ_QS_MAX.includes(v)?v:10;}
+function djQsList(){const m=djQsMax();return Array.from({length:10},(_,i)=>Math.round(m*(i+1)/10*4)/4);}
+function djQsSetMax(v){settings.djQsMax=+v;if(+v===10)delete settings.djQsMax;rulesSave();djChipSync();}
 function djQuickHTML(st){
   const{sym,pv,risk,pace,stop}=st;
   if(!risk)return'<div class="pm-meter-note" style="grid-column:1/-1">Set a max loss % in the premarket plan to see sizes.</div>';
-  const ms=MICRO[sym],cus=djQsCustom();
-  const btn=(s,own)=>{
+  const ms=MICRO[sym];
+  const btn=s=>{
     const c=djCt(s*pv,risk,pace).ct,mc=!c&&ms?djCt(s*PT_VAL[ms],risk,pace).ct:0,on=Math.abs(s-stop)<1e-9;
     const cls=c?'':mc?' m':' x',sub=c?`${c} ${sym} · ${fmoney(c*s*pv,0)}`:mc?`${mc} ${ms} only`:'too wide';
-    return`<button class="qs${on?' on':''}${cls}${own?' own':''}" onclick="djQuick(${s})" title="${s}-pt stop: ${c?`${c} ${sym} risks ${fmoney(c*s*pv)}`:mc?`no ${sym} fits · ${mc} ${ms} risks ${fmoney(mc*s*PT_VAL[ms])}`:'nothing fits the allowed risk'}"><b>${s}<small>pts</small></b><i>${sub}</i>${own?`<a class="qs-del" title="Remove" onclick="event.stopPropagation();djQsDel(${s})">×</a>`:''}</button>`;
+    return`<button class="qs${on?' on':''}${cls}" onclick="djQuick(${s})" title="${s}-pt stop: ${c?`${c} ${sym} risks ${fmoney(c*s*pv)}`:mc?`no ${sym} fits · ${mc} ${ms} risks ${fmoney(mc*s*PT_VAL[ms])}`:'nothing fits the allowed risk'}"><b>${s}<small>pts</small></b><i>${sub}</i></button>`;
   };
-  const add=djPos.qsAdd?`<div class="qs qs-add on"><input type="number" min="0.25" step="0.25" inputmode="decimal" placeholder="pts" autofocus onkeydown="if(event.key==='Enter')djQsAdd(this.value);if(event.key==='Escape'){djPos.qsAdd=0;djChipSync();}" onblur="setTimeout(()=>{if(djPos.qsAdd){djPos.qsAdd=0;djChipSync();}},150)"><i>Enter to add</i></div>`
-    :`<button class="qs qs-add" onclick="djPos.qsAdd=1;djChipSync();document.querySelector('#djQS .qs-add input')?.focus()"><b>+</b><i>Custom</i></button>`;
-  return DJ_QS.map(s=>btn(s)).join('')+cus.map(s=>btn(s,1)).join('')+add;
+  return djQsList().map(btn).join('');
 }
-function djQsAdd(v){const n=Math.round(parseFloat(v)*4)/4;djPos.qsAdd=0;if(!(n>0)){djChipSync();return;}
-  if(!DJ_QS.includes(n)){settings.djQsCustom=[...new Set([...(settings.djQsCustom||[]),n])];rulesSave();}
-  djQuick(n);}
-function djQsDel(n){settings.djQsCustom=(settings.djQsCustom||[]).filter(x=>x!==n);if(!settings.djQsCustom.length)delete settings.djQsCustom;rulesSave();djChipSync();}
 function djQuick(s){djPos.stop=String(s);djRender('djPos',djPosHTML);}
 function djPosHTML(key){
   const st=djState(key);
   return`<div class="pc-top"><div class="pm-h" style="margin:0">Risk Plan<small>${st.r.maxLoss?`${st.risk?fmoney(st.risk):'$0'} / attempt · ${st.lv.lossesLeft} of ${st.r.n} loss${st.r.n>1?'es':''} left`:'Set a max loss % in the premarket plan'}</small></div><button class="dj-reset" onclick="djPos={stop:'',risk:'',sym:'',ct:null,dir:djPos.dir,entry:'',ext:'',buf:''};djRender('djPos',djPosHTML)" title="Clear the chart stop and go back to the plan's instrument and stop">↻ Plan</button></div>
     <div class="pc-riskline"><span>Risk per trade</span><b class="pc-risk" id="djRiskVal">${st.risk?fmoney(st.risk):'—'}</b></div>
     <div class="pc-f"><span>Instrument</span><select class="pc-sym" onchange="djPos.sym=this.value;djRender('djPos',djPosHTML)">${Object.keys(PT_VAL).map(x=>`<option value="${x}"${x===st.sym?' selected':''}>${x} · $${PT_VAL[x]}/pt</option>`).join('')}</select></div>
-    <div class="pc-f"><span>Quick size · tap your stop in points</span><div class="pc-qs" id="djQS">${djQuickHTML(st)}</div></div>
+    <div class="pc-f"><span style="display:flex;justify-content:space-between;align-items:center;gap:8px">Quick size · tap your stop in points<label class="qs-max">Max stop <select onchange="djQsSetMax(this.value)">${DJ_QS_MAX.map(v=>`<option value="${v}"${v===djQsMax()?' selected':''}>${v} pts</option>`).join('')}</select></label></span><div class="pc-qs" id="djQS">${djQuickHTML(st)}</div></div>
     <div class="pc-f"><span>Stop size<span id="djStopSrc">${djStopSrcTxt(st)}</span></span>
       <div class="pc-stepper"><button onclick="djStep(-.25)" aria-label="Smaller stop">−</button>
         <label class="pc-stop"><input type="number" inputmode="decimal" min="0" step="any" value="${st.stop?+st.stop.toFixed(2):''}" placeholder="—" oninput="djPos.stop=this.value;djPosOut();djChipSync()"><small>pts</small></label>
