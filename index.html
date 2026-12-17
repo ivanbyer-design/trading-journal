@@ -801,7 +801,7 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .pm-3col{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px;}
 .pm-3col .pm-rate span{width:auto;min-width:42px;}
 .lv-list{display:flex;flex-direction:column;gap:6px;}
-.lv-row{display:grid;grid-template-columns:22px 1fr 120px 30px;gap:6px;align-items:center;}
+.lv-row{display:grid;grid-template-columns:46px 1fr 120px 30px;gap:6px;align-items:center;}
 .lv-n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--accent);background:rgba(108,93,211,.12);}
 .lv-row input{min-width:0;}.lv-px{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;}
 .lv-del{height:32px;border:1px solid var(--border2);background:transparent;border-radius:8px;color:var(--text3);cursor:pointer;}
@@ -812,7 +812,15 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .va-side{flex:1;min-width:0;}
 .va-pos .pm-seg button{min-width:0;height:32px;font-size:12px;}
 .va-note{font-size:12px;color:var(--text3);margin-top:6px;line-height:1.4;}
-.lv-quick{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+.lv-grp{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);margin:12px 0 6px;}
+.pm-h+.lv-grp{margin-top:0;}
+.lv-row.fixed{grid-template-columns:46px 1fr 120px 30px;}
+.lv-tag{height:22px;border-radius:6px;display:grid;place-items:center;font-size:10px;font-weight:800;letter-spacing:.3px;}
+.lv-tag.other{background:var(--border);color:var(--text2);}
+.lv-tag.vah{background:var(--red-dim);color:var(--red);}.lv-tag.poc{background:var(--accent-soft);color:var(--accent);}.lv-tag.val{background:var(--green-dim);color:var(--green);}
+.lv-lbl{font-size:13px;color:var(--text);}
+#pmLvls:empty{display:none;}
+.lv-quick{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
 .lv-chip{height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-family:var(--font-d);font-size:12px;font-weight:700;cursor:pointer;}
 .lv-chip:hover{border-color:var(--accent);color:var(--accent);}
 .lv-chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
@@ -3362,13 +3370,18 @@ function pmVaPosHTML(p){
     <div class="va-note">${cur?cur[3]:`Pick where price is trading vs PDVAH${num(p.vah)?' ('+num(p.vah)+')':''} and PDVAL${num(p.val)?' ('+num(p.val)+')':''}.`}</div></div>`;
 }
 function pmVaPick(v){const p=pmGet();p.vaPos=p.vaPos===v?'':v;p.updated=new Date().toISOString();saveDayData();setDayStatus();const el=document.getElementById('pmVaPos');if(el)el.innerHTML=pmVaPosHTML(p);pmCtxAuto();}
-function pmLvls(p){return Array.isArray(p.lvls)&&p.lvls.length?p.lvls:[{id:'_new',name:'',price:''}];}
-function pmLvlsOwn(p){if(!Array.isArray(p.lvls)||!p.lvls.length)p.lvls=[{id:'_new',name:'',price:''}];return p.lvls;}
-function pmLvlsHTML(p){return pmLvls(p).map((x,i)=>`<div class="lv-row" data-id="${x.id}"><span class="lv-n">${i+1}</span>
-  <input class="lv-name" value="${esc(x.name||'')}" placeholder="${i?'e.g. Overnight high':'e.g. Prev. day high'}" oninput="pmLvlSet('${x.id}','name',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.focus()}">
-  <input class="lv-px" type="number" inputmode="decimal" step="any" value="${esc(x.price??'')}" placeholder="Price" oninput="pmLvlSet('${x.id}','price',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();pmLvlAdd()}">
-  <button type="button" class="lv-del" title="Remove level" onclick="pmLvlDel('${x.id}')">✕</button></div>`).join('');}
-const LV_QUICK=[['ONH','Overnight high'],['ONL','Overnight low'],['PDH','Prev. day high'],['PDL','Prev. day low'],['PDC','Prev. day close'],['WH','Weekly high'],['WL','Weekly low'],['WO','Weekly open']];
+const LV_FIXED=[['Previous day value area',[['vah','Prev. day VAH','vah'],['poc','Prev. day POC','poc'],['val','Prev. day VAL','val']]],
+  ['Overnight value area',[['onVah','Overnight VAH','vah'],['onPoc','Overnight POC','poc'],['onVal','Overnight VAL','val']]]];
+// Enter in a price box jumps to the next price box
+function pmLvlNext(e,el){if(e.key!=='Enter')return;e.preventDefault();const all=[...document.querySelectorAll('.lv-px')],n=all[all.indexOf(el)+1];if(n)n.focus();else pmLvlAdd();}
+function pmLvls(p){return Array.isArray(p.lvls)?p.lvls:[];}
+function pmLvlsOwn(p){if(!Array.isArray(p.lvls))p.lvls=[];return p.lvls;}
+function lvTag(name){const n=(name||'').toLowerCase();return /vah|value area high/.test(n)?'vah':/poc/.test(n)?'poc':/val\b|value area low/.test(n)?'val':'';}
+function pmLvlsHTML(p){return pmLvls(p).map((x,i)=>{const t=lvTag(x.name);return`<div class="lv-row" data-id="${x.id}"><span class="lv-tag ${t||'other'}">${t?t.toUpperCase():i+1}</span>
+  <input class="lv-name" value="${esc(x.name||'')}" placeholder="e.g. Prev. week VAH" oninput="pmLvlSet('${x.id}','name',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.focus()}">
+  <input class="lv-px" type="number" inputmode="decimal" step="any" value="${esc(x.price??'')}" placeholder="Price" oninput="pmLvlSet('${x.id}','price',this.value)" onkeydown="pmLvlNext(event,this)">
+  <button type="button" class="lv-del" title="Remove level" onclick="pmLvlDel('${x.id}')">✕</button></div>`;}).join('');}
+const LV_QUICK=[['PWVAH','Prev. week VAH'],['PWPOC','Prev. week POC'],['PWVAL','Prev. week VAL'],['WVAH','This week VAH'],['WPOC','This week POC'],['WVAL','This week VAL']];
 function pmLvlQuickHTML(p){const have=new Set(pmLvls(p).map(x=>(x.name||'').trim().toLowerCase()));
   return LV_QUICK.map(([s,n])=>`<button type="button" class="lv-chip${have.has(n.toLowerCase())?' on':''}" title="${n}" onclick="pmLvlQuick('${n}')">${have.has(n.toLowerCase())?'✓':'+'} ${s}</button>`).join('');}
 function pmLvlQuick(name){
@@ -3757,13 +3770,12 @@ function planViewHTML(key){
       </div>
       <div class="pm-card">
         <div class="pm-h"><span class="n">3</span>Key levels</div>
-        <div class="pm-levels" style="grid-template-columns:repeat(3,1fr)">
-          <div class="fg"><label>Prev. day VAH</label>${inp('vah','e.g. 21440.00')}</div>
-          <div class="fg"><label>Prev. day POC</label>${inp('poc','e.g. 21385.50')}</div>
-          <div class="fg"><label>Prev. day VAL</label>${inp('val','e.g. 21320.25')}</div>
-        </div>
-        <div class="fg"><label>My levels · tap to add, then type the price</label><div class="lv-quick" id="pmLvlQuick">${pmLvlQuickHTML(p)}</div><div class="lv-list" id="pmLvls">${pmLvlsHTML(p)}</div>
-          <button type="button" class="btn lv-add" onclick="pmLvlAdd()">+ Add level</button></div>
+        ${LV_FIXED.map(([g,rows])=>`<div class="lv-grp">${g}</div><div class="lv-list">${rows.map(([f,l,t])=>`<div class="lv-row fixed"><span class="lv-tag ${t}">${t.toUpperCase()}</span><span class="lv-lbl">${l}</span>
+          <input class="lv-px" type="number" inputmode="decimal" step="any" data-f="${f}" value="${esc(p[f]??'')}" placeholder="Price" oninput="pmSet('${f}',this.value)" onkeydown="pmLvlNext(event,this)"><span></span></div>`).join('')}</div>`).join('')}
+        <div class="lv-grp">More levels</div>
+        <div class="lv-list" id="pmLvls">${pmLvlsHTML(p)}</div>
+        <div class="lv-quick" id="pmLvlQuick">${pmLvlQuickHTML(p)}</div>
+        <button type="button" class="btn lv-add" onclick="pmLvlAdd()">+ Add level</button>
         ${(p.levels||'').trim()?`<div class="fg" style="margin-top:10px"><label>Level notes</label>${ta('levels','Anything else about today\'s levels…',2)}</div>`:''}
       </div>
       <div class="pm-card nw-wrap pm-news">
