@@ -221,7 +221,9 @@ tr:hover td{background:rgba(108,93,211,.04);}
 .tp-ck.all{border-color:rgba(45,184,125,.45);}
 .tp-ck-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-d);font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text3);}
 .tp-ck-head b{font-size:12px;letter-spacing:0;}
-.mt-note{font-size:12px;line-height:1.5;color:var(--text2);background:var(--accent-soft);border-radius:9px;padding:9px 12px;margin-bottom:14px;}
+#tradeModal .modal{max-width:620px;}
+#tradeModal .form-grid>.fg{min-width:0;}#tradeModal .form-grid input,#tradeModal .form-grid select{width:100%;min-width:0;box-sizing:border-box;}
+.mt-sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--border);}
 .tp-grade-badge{font-family:var(--font-d);font-size:11px;font-weight:800;border:1px solid;border-radius:7px;padding:3px 8px;white-space:nowrap;}
 .tp-ck-score{display:flex;align-items:center;gap:8px;}
 .tp-ck-grade{font-size:11px!important;border:1px solid;border-radius:6px;padding:2px 7px;min-width:28px;text-align:center;}
@@ -1842,22 +1844,23 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
   <div class="modal">
     <div class="modal-hdr"><div class="modal-title" id="tradeMTitle">Log Trade</div><button class="modal-close" onclick="closeM('tradeModal')">×</button></div>
     <div class="modal-body">
-      <div class="mt-note" id="mtNote">Enter the fill details. Strategy, stop &amp; target, grade, notes, screenshots and emotions are set next, in the same trade panel as your imported trades.</div>
+      <div class="tp-section-title">Fill details</div>
       <div class="form-grid">
-        <div class="fg"><label>Symbol</label><select id="t-sym" onchange="mtFee();mtPnl()"><option>NQ</option><option>ES</option><option>MNQ</option><option>MES</option><option>CL</option><option>GC</option><option>RTY</option><option>YM</option></select></div>
-        <div class="fg"><label>Direction</label><select id="t-dir" onchange="mtPnl()"><option value="LONG">Long</option><option value="SHORT">Short</option></select></div>
+        <div class="fg"><label>Symbol</label><select id="t-sym" onchange="mtFee();mtPnl();mtSync()"><option>NQ</option><option>ES</option><option>MNQ</option><option>MES</option><option>CL</option><option>GC</option><option>RTY</option><option>YM</option></select></div>
+        <div class="fg"><label>Direction</label><select id="t-dir" onchange="mtPnl();mtSync()"><option value="LONG">Long</option><option value="SHORT">Short</option></select></div>
         <div class="fg"><label>Entry Time</label><input type="datetime-local" id="t-date" step="1"></div>
         <div class="fg"><label>Exit Time</label><input type="datetime-local" id="t-xdate" step="1"></div>
-        <div class="fg"><label>Entry Price</label><input type="number" id="t-entry" step="0.25" oninput="mtPnl()"></div>
-        <div class="fg"><label>Exit Price</label><input type="number" id="t-exit" step="0.25" oninput="mtPnl()"></div>
-        <div class="fg"><label>Contracts</label><input type="number" id="t-qty" value="1" min="1" oninput="mtFee();mtPnl()"></div>
-        <div class="fg"><label>Commission ($)</label><input type="number" id="t-comm" step="0.01" min="0" oninput="this.dataset.own=1;mtPnl()"></div>
+        <div class="fg"><label>Entry Price</label><input type="number" id="t-entry" step="0.25" oninput="mtPnl();mtSync()"></div>
+        <div class="fg"><label>Exit Price</label><input type="number" id="t-exit" step="0.25" oninput="mtPnl();mtSync()"></div>
+        <div class="fg"><label>Contracts</label><input type="number" id="t-qty" value="1" min="1" oninput="mtFee();mtPnl();mtSync()"></div>
+        <div class="fg"><label>Commission ($)</label><input type="number" id="t-comm" step="0.01" min="0" oninput="this.dataset.own=1;mtPnl();mtSync()"></div>
         <div class="fg"><label>Net P&amp;L ($)</label><input type="number" id="t-pnl" step="0.01" placeholder="auto: after commission"></div>
         <div class="fg"><label>Account</label><input type="text" id="t-acct" placeholder="Account name"></div>
       </div>
+      <div id="mtCfg"></div>
       <div class="form-actions">
         <button class="btn" onclick="closeM('tradeModal')">Cancel</button>
-        <button class="btn primary" id="mtSave" onclick="saveTrade()">Save &amp; configure →</button>
+        <button class="btn primary" id="mtSave" onclick="saveTrade()">Save Trade</button>
       </div>
     </div>
   </div>
@@ -4415,7 +4418,7 @@ function mkHydrate(){
 }
 // Which image block a paste should land in
 function mkPasteScope(){
-  if(document.getElementById('tradeModal')?.classList.contains('open'))return null;
+  if(document.getElementById('tradeModal')?.classList.contains('open'))return'mt';
   if(document.getElementById('dayPanel')?.classList.contains('open'))return selectedWeek?'wk':dayView==='plan'?'pm':dayView==='trades'?'note':null;
   if(document.getElementById('tradePanel')?.classList.contains('open')&&activeTradePanelId)return'tr';
   if(document.getElementById('panel-strategies')?.classList.contains('active')&&stUI.id&&stUI.tab==='breakdown')return'st';
@@ -5022,10 +5025,14 @@ function renderTrades(){
 let mtDraft={},mtOrig=[];
 function mtIds(cs){return(cs||[]).filter(c=>c.kind==='img').map(c=>c.id);}
 function openTradeModal(id=null,day=null){
-  editId=id;mtDraft={};mtOrig=[];
+  editId=id;
   const g=k=>document.getElementById(k),loc=d=>new Date(new Date(d)-new Date().getTimezoneOffset()*60000).toISOString().slice(0,19);
   const nowLocal=loc(Date.now()).slice(0,16);
   const t=id&&trades.find(x=>x.id===id);
+  // Draft holds the same settings the trade panel edits
+  mtT={id:MT_ID,setup:t?.setup||'',checks:[...(t?.checks||[])],notes:t?.notes||'',emotions:[...(t?.emotions||[])]};
+  if(t){if(t.stop!=null)mtT.stop=t.stop;if(t.target!=null)mtT.target=t.target;}
+  mtOrig=t?.charts||[];mtDraft={charts:mtOrig.map(c=>({...c}))};if(!mtDraft.charts.length)delete mtDraft.charts;mkSel.mt=0;tpStratPicking=null;
   if(t){
     g('t-sym').value=t.symbol;g('t-dir').value=t.direction;g('t-entry').value=t.entry;g('t-exit').value=t.exit;g('t-qty').value=t.contracts;
     g('t-acct').value=t.account||'';g('t-date').value=loc(t.date);g('t-xdate').value=t.exitDate?loc(t.exitDate):'';
@@ -5038,8 +5045,8 @@ function openTradeModal(id=null,day=null){
   }
   g('t-pnl').dataset.auto=mtAutoPnl();
   g('tradeMTitle').textContent=id?'Edit Trade':'Log Trade';
-  g('mtSave').innerHTML=id?'Save changes':'Save &amp; configure →';
-  g('mtNote').style.display=id?'none':'';
+  g('mtSave').textContent=id?'Save changes':'Save Trade';
+  mtSync();
   g('tradeModal').classList.add('open');
 }
 // Commission follows your fee settings until you type your own
@@ -5058,21 +5065,57 @@ function saveTrade(){
   const t={account:g('t-acct').trim()||'Default',symbol:sym,direction:dir,entry,exit,contracts:qty,pnl,date};
   if(comm)t.commission=parseFloat(comm.toFixed(2));
   if(exitDate)t.exitDate=exitDate;
+  // Settings from the panel-style sections
+  t.setup=mtT.setup||'';t.notes=mtT.notes||'';t.emotions=mtT.emotions||[];
   let id=editId;
   if(editId){
     const o=trades.find(x=>x.id===editId);if(!o)return;
     Object.assign(o,t);if(!comm)delete o.commission;if(!exitDate)delete o.exitDate;
+    mtApply(o);
   }else{
     id=Date.now().toString();
-    trades.unshift({id,...t,duration:'',setup:'',notes:'',emotions:[],source:'manual'});
+    const n={id,...t,duration:'',source:'manual'};mtApply(n);trades.unshift(n);
   }
   saveTrades();renderAcctOpts();updateFileChips();refreshAll();closeM('tradeModal');
   if(selectedDay&&!selectedWeek&&document.getElementById('dayPanel').classList.contains('open'))openDayPanel(dayKey(date),'trades');
-  // Open the same trade panel an imported trade uses, to set strategy, stop/target, grade, notes and screenshots
-  openTradeDetail(id);
+  if(editId&&activeTradePanelId===editId&&document.getElementById('tradePanel').classList.contains('open'))openTradeDetail(editId);
   if(!filteredTrades().some(x=>x.id===id))toast('Trade saved, but your current filters hide it','info');
-  else toast(editId?'Trade updated ✓':'Trade logged ✓ Now set it up below','success');
+  else toast(editId?'Trade updated ✓':'Trade logged ✓','success');
+}const MT_ID='__mt';let mtT={};
+function trFind(id){return id===MT_ID?mtT:trades.find(x=>x.id===id);}
+// Copy the draft's panel settings onto the saved trade
+function mtApply(o){
+  ['stop','target'].forEach(k=>{if(mtT[k]!=null)o[k]=mtT[k];else delete o[k];});
+  if(mtT.checks?.length)o.checks=[...mtT.checks];else delete o.checks;
+  const keep=new Set(mtIds(mtDraft.charts));mtIds(mtOrig).forEach(x=>{if(!keep.has(x))imgDel(x);});
+  if(mtDraft.charts?.length)o.charts=mtDraft.charts;else delete o.charts;
+  mtOrig=o.charts||[];mtDraft={};
 }
+// Keep the draft's fill fields in step with the form, so stop/target work like the panel
+function mtSync(){
+  const v=k=>document.getElementById(k).value;
+  Object.assign(mtT,{symbol:v('t-sym'),direction:v('t-dir'),entry:parseFloat(v('t-entry')),contracts:parseInt(v('t-qty'))||1});
+  mtCfgRender();
+}
+// The same sections as the trade panel: screenshots, strategy + checklist, stop/target, notes, emotions
+function mtCfgRender(){
+  const el=document.getElementById('mtCfg');if(!el)return;const t=mtT,ok=isFinite(t.entry);
+  const emoList=['😤 Revenge','😌 Calm','😰 FOMO','💪 Confident','😴 Tired','🎯 Disciplined'];
+  const c=tradeCk(t);
+  el.innerHTML=`
+    <div class="mt-sec"><div class="tp-section-title">Chart Screenshot</div>${mkBlockHTML('mt')}</div>
+    <div class="mt-sec"><div class="tp-section-title" style="display:flex;justify-content:space-between;align-items:center">Strategy${c?`<span class="tp-grade-badge" style="color:${c.col};border-color:${c.col}">Grade: ${c.grade.replace('✓ ','')}</span>`:''}</div>
+      ${tpStrategyHTML(t)}<div>${tpChecklistHTML(t)}</div></div>
+    <div class="mt-sec"><div class="tp-section-title">Trade Stats</div>
+      ${ok?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${tpLevelHTML(t,'stop')}${tpLevelHTML(t,'target')}</div>`:'<div class="tp-ck-empty">Enter the entry price to set the stop loss and take profit.</div>'}</div>
+    <div class="mt-sec"><div class="tp-section-title">Notes</div>
+      <div class="tp-field"><label>Trade Notes</label><textarea class="grow-ta" rows="4" placeholder="What did you see? Why this trade? What would you do differently?" oninput="mtT.notes=this.value">${esc(t.notes||'')}</textarea></div></div>
+    <div class="mt-sec"><div class="tp-section-title">Emotional State</div>
+      <div class="tp-emo-wrap">${emoList.map(e=>`<span class="stag${(t.emotions||[]).includes(e)?' sel':''}" onclick="mtEmo(this,'${e}')">${e}</span>`).join('')}</div></div>`;
+  mkHydrate();
+}
+function mtEmo(el,e){el.classList.toggle('sel');const s=new Set(mtT.emotions||[]);el.classList.contains('sel')?s.add(e):s.delete(e);mtT.emotions=[...s];}
+
 
 function mtAutoPnl(){
   const v=k=>parseFloat(document.getElementById(k).value),e=v('t-entry'),x=v('t-exit');
@@ -5108,7 +5151,7 @@ function tpStrategyHTML(t){
     return`<div class="tp-strat-sel"><span class="stag sel" style="cursor:default">${cur?`<i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${cur.color};margin-right:5px;vertical-align:1px"></i>`:''}${esc(t.setup)}</span>
       <button class="tp-strat-chg" onclick="tpStratPicking='${t.id}';tpRerender('${t.id}')">Change</button></div>`;
   }
-  const go=`<a href="#" style="font-size:11px;color:var(--accent);font-family:var(--font-d);font-weight:700" onclick="event.preventDefault();closeTradePanel();nav('strategies')">`;
+  const go=`<a href="#" style="font-size:11px;color:var(--accent);font-family:var(--font-d);font-weight:700" onclick="event.preventDefault();closeTradePanel();if(document.getElementById('tradeModal').classList.contains('open'))closeM('tradeModal');nav('strategies')">`;
   return chips.length?`<div class="tags-wrap">${chips.join('')}</div><div style="margin-top:8px">${go}Manage strategies →</a></div>`
     :`<div style="font-size:12px;color:var(--text3)">No strategies yet. ${go}Create one in the Strategies tab →</a></div>`;
 }
@@ -5127,7 +5170,7 @@ async function tpAddPics(files){
 // Pre-trade checklist from the trade's strategy; ticks are stored by item id on the trade
 function tpChecklistHTML(t){
   const s=stByName(t.setup),items=(s?.checklist||[]).filter(x=>(x.text||'').trim());
-  if(!items.length)return s?`<div class="tp-ck-empty">No checklist for ${esc(s.name)} yet. <a href="#" onclick="event.preventDefault();closeTradePanel();nav('strategies');stOpen('${s.id}')">Add one in its Breakdown →</a></div>`:'';
+  if(!items.length)return s?`<div class="tp-ck-empty">No checklist for ${esc(s.name)} yet. <a href="#" onclick="event.preventDefault();closeTradePanel();if(document.getElementById('tradeModal').classList.contains('open'))closeM('tradeModal');nav('strategies');stOpen('${s.id}')">Add one in its Breakdown →</a></div>`:'';
   const on=new Set(t.checks||[]),n=items.filter(x=>on.has(x.id)).length,pct=n/items.length;
   const col=pct===1?'var(--green)':pct>=.5?'#f5a524':'var(--red)';
   const grade=ckGrade(pct,n);
@@ -5152,16 +5195,16 @@ function tpGradeRender(t){
 }
 function ckGrade(pct,n){if(!n)return'—';return pct>=1?'✓ A+':pct>=.8?'A':pct>=.6?'B':pct>=.4?'C':'D';}
 function tpCheck(tid,iid,v){
-  const t=trades.find(x=>x.id===tid);if(!t)return;
+  const t=trFind(tid);if(!t)return;
   const set=new Set(t.checks||[]);v?set.add(iid):set.delete(iid);t.checks=[...set];if(!t.checks.length)delete t.checks;
-  saveTrades();const el=document.getElementById('tpChecklist');if(el)el.innerHTML=tpChecklistHTML(t);tpGradeRender(t);
+  if(tid===MT_ID)return mtCfgRender();saveTrades();const el=document.getElementById('tpChecklist');if(el)el.innerHTML=tpChecklistHTML(t);tpGradeRender(t);
 }
 let tpStratPicking=null;
-function tpRerender(id){const b=document.getElementById('tpBody'),y=b.scrollTop;openTradeDetail(id);b.scrollTop=y;}
+function tpRerender(id){if(id===MT_ID)return mtCfgRender();const b=document.getElementById('tpBody'),y=b.scrollTop;openTradeDetail(id);b.scrollTop=y;}
 function setTradeStrategy(id,name){
-  const t=trades.find(x=>x.id===id);if(!t)return;
+  const t=trFind(id);if(!t)return;
   t.setup=(t.setup||'').trim().toLowerCase()===name.trim().toLowerCase()?'':name;
-  tpStratPicking=null;saveTrades();refreshAll();tpRerender(id);
+  tpStratPicking=null;if(id===MT_ID)return mtCfgRender();saveTrades();refreshAll();tpRerender(id);
 }
 function setTradeAccount(id,sel){
   const t=trades.find(x=>x.id===id);if(!t)return;
@@ -5182,7 +5225,7 @@ function tpLevelHTML(t,key){
     <div class="lvl-row">${btn(-1,'▼')}<input type="number" step="0.25" value="${px!=null?px.toFixed(2):''}" onchange="setTradeLevel('${t.id}','${key}',this)">${btn(1,'▲')}</div></div>`;
 }
 function nudgeTradeLevel(id,key,d){
-  const t=trades.find(x=>x.id===id);if(!t)return;
+  const t=trFind(id);if(!t)return;
   const cur=key==='stop'?tradeStopPx(t):tradeTargetPx(t);if(cur==null)return;
   const n=Math.round((cur+d)*4)/4;
   const err=(key==='stop'?stopSideErr:targetSideErr)(t.direction,t.entry,n);
@@ -5190,20 +5233,22 @@ function nudgeTradeLevel(id,key,d){
   t[key]=n;
   const def=key==='stop'?t.entry+(t.direction==='LONG'?-1:1)*defStopPts():t.entry+(t.direction==='LONG'?1:-1)*defTargetPts();
   if(Math.abs(n-def)<1e-9)delete t[key];
+  if(id===MT_ID)return mtCfgRender();
   saveTrades();refreshAll();
   const b=document.getElementById('tpBody'),y=b.scrollTop;openTradeDetail(id);b.scrollTop=y;
 }
 function resetTradeLevel(id,key){
-  const t=trades.find(x=>x.id===id);if(!t)return;delete t[key];saveTrades();refreshAll();
+  const t=trFind(id);if(!t)return;delete t[key];if(id===MT_ID)return mtCfgRender();saveTrades();refreshAll();
   const b=document.getElementById('tpBody'),y=b.scrollTop;openTradeDetail(id);b.scrollTop=y;
 }
 function setTradeLevel(id,key,inp){
-  const t=trades.find(x=>x.id===id);if(!t)return;
+  const t=trFind(id);if(!t)return;
   const v=inp.value.trim(),n=parseFloat(v);
   if(v&&!isFinite(n))return;
   const err=v&&(key==='stop'?stopSideErr:targetSideErr)(t.direction,t.entry,n);
   if(err){toast(err,'error');const px=key==='stop'?tradeStopPx(t):tradeTargetPx(t);inp.value=px!=null?px.toFixed(2):'';return;}
   if(v)t[key]=n;else delete t[key];
+  if(id===MT_ID)return mtCfgRender();
   saveTrades();refreshAll();
   const b=document.getElementById('tpBody'),y=b.scrollTop;openTradeDetail(id);b.scrollTop=y;
 }
