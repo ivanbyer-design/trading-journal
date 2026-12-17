@@ -3453,7 +3453,7 @@ function pmCtxCalcHTML(p){
   const c=ctxCalc(p),va={above:'Above PDVAH',inside:'Inside value',below:'Below PDVAL'}[p.vaPos];
   const chip=(l,v,cls)=>`<span class="ctx-in${v?'':' miss'}${cls?' '+cls:''}">${l}: <b>${v||'not set'}</b></span>`;
   const ins=`<div class="ctx-ins">${chip('Value area',va,p.vaPos==='above'?'bull':p.vaPos==='below'?'bear':'')}${chip('Close',p.vsClose==='above'?'▲ Above':p.vsClose==='below'?'▼ Below':'',p.vsClose==='above'?'bull':p.vsClose==='below'?'bear':'')}${chip('VIX',c?.vx?c.vx[1]:VIX_REG.find(x=>x[0]===p.vix)?.[1],'')}</div>`;
-  if(!c)return`${ins}<div class="ctx-res miss">Set <b>Where is price now?</b> in Key levels to calculate the condition.</div>`;
+  if(!c)return`${ins}<div class="ctx-res miss">Pick <b>Where is price now?</b> above to calculate the condition.</div>`;
   const why=c.d===0?'Price is inside value with no lean from the close.':Math.abs(c.d)<c.need?`Signals lean ${c.d>0?'up':'down'}, but not strongly enough${c.vx?' for this VIX regime':''}.`:`Value area${p.vsClose?' and close':''} point ${c.d>0?'up':'down'}${c.vx&&c.need<2?' and the VIX regime favors trend days':''}.`;
   const over=p.condition&&p.condition!==c.cond;
   return`${ins}<div class="ctx-res ${c.cond}"><span>Calculated condition</span><b>${COND_LBL[c.cond]}</b><small>${why}${c.vx?' '+c.vx[3]:' Pick a VIX regime to fine-tune.'}</small>
@@ -3744,7 +3744,8 @@ function planViewHTML(key){
       <div class="pm-card full">
         <div class="pm-h"><span class="n">2</span>Market context</div>
         <div class="pm-2col">
-          <div class="fg"><label>Price vs yesterday's close</label>${seg('vsClose',[['above','▲ Above','bull'],['below','▼ Below','bear']]).replace(/onclick="pmPick\('vsClose','([^']+)',this\)"/g,`onclick="pmPick('vsClose','$1',this);pmCtxAuto()"`)}
+          <div class="fg"><label>Where is price now?</label><div class="va-pos" id="pmVaPos">${pmVaPosHTML(p)}</div>
+            <label>Price vs yesterday's close</label>${seg('vsClose',[['above','▲ Above','bull'],['below','▼ Below','bear']]).replace(/onclick="pmPick\('vsClose','([^']+)',this\)"/g,`onclick="pmPick('vsClose','$1',this);pmCtxAuto()"`)}
             <label style="margin-top:12px">VIX regime</label>${seg('vix',VIX_REG.map(([v,l])=>[v,l,'neu'])).replace(/onclick="pmPick\('vix','([^']+)',this\)"/g,`onclick="pmPick('vix','$1',this);pmCtxAuto()"`)}
             <div class="ctx-calc" id="pmCtxCalc">${pmCtxCalcHTML(p)}</div>
             <label style="margin-top:12px">Condition</label><div id="pmCondSeg">${seg('condition',[['balance','Balanced','neu'],['imbUp','Imbalanced up','bull'],['imbDown','Imbalanced down','bear']]).replace(/onclick="pmPick\('condition','([^']+)',this\)"/g,`onclick="pmPick('condition','$1',this);pmCtxRender()"`)}</div>
@@ -3759,7 +3760,6 @@ function planViewHTML(key){
           <div class="fg"><label>Prev. day POC</label>${inp('poc','e.g. 21385.50')}</div>
           <div class="fg"><label>Prev. day VAL</label>${inp('val','e.g. 21320.25')}</div>
         </div>
-        <div class="fg"><label>Where is price now?</label><div class="va-pos" id="pmVaPos">${pmVaPosHTML(p)}</div></div>
         <div class="fg"><label>My levels · tap to add, then type the price</label><div class="lv-quick" id="pmLvlQuick">${pmLvlQuickHTML(p)}</div><div class="lv-list" id="pmLvls">${pmLvlsHTML(p)}</div>
           <button type="button" class="btn lv-add" onclick="pmLvlAdd()">+ Add level</button></div>
         ${(p.levels||'').trim()?`<div class="fg" style="margin-top:10px"><label>Level notes</label>${ta('levels','Anything else about today\'s levels…',2)}</div>`:''}
