@@ -847,6 +847,19 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .pm-levels label,.pm-risk label,.pm .fg>label{text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:var(--text2);}
 .pm-risk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
 .pm-risk select{width:100%;}
+.rs{margin-top:12px;}.rs>label{display:block;font-size:12px;color:var(--text2);margin-bottom:6px;}
+.rs-seg button{min-width:0;height:34px;font-size:12.5px;}
+.rs-cust{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.rs-cust label{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2);}
+.rs-cust input{width:64px;height:32px;text-align:right;font-weight:700;}.rs-cust i{font-style:normal;color:var(--text3);}
+.rs-bar-wrap{grid-column:1/-1;border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
+.rs-bar-h{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:8px;}.rs-bar-h b{color:var(--red);}
+.rs-bar{display:flex;gap:3px;height:34px;border-radius:8px;overflow:hidden;}
+.rs-bar>div{min-width:0;display:flex;align-items:center;justify-content:space-between;padding:0 8px;color:#fff;font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;}
+.rs-bar>div span{opacity:.9;}
+.rs-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12px;color:var(--text2);}
+.rs-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;}.rs-legend b{color:var(--text);}
+.rs-warn{margin-top:8px;font-size:12px;font-weight:600;color:var(--yellow);}
 .pm-risk-note{margin-top:10px;font-size:12px;color:var(--text2);line-height:1.45;padding:8px 10px;border-radius:8px;background:var(--accent-soft);}
 .pm-calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:12px;}
 .pm-calc-c{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:2px;font-family:var(--font-d);min-width:0;}
@@ -2911,7 +2924,7 @@ function djOverviewHTML(key){
   return`<div class="pm-h">Today's plan</div>
     <div class="dj-sub">Risk plan</div>
     <div class="dj-kvs">${row('Max loss',m(r.maxLoss),'var(--red)')}${row('Daily target',m(r.target),'var(--green)')}${row('Max losses',p.maxTrades||'—')}
-      ${row('Risk / trade',m(r.perTrade))}${p.riskMode?row('Risk type',p.riskMode==='static'?'Static':'Dynamic'):''}${p.riskMode==='static'?row('Stop',r.stop?`${r.stop} pts`:'—')+row('Size',r.contracts!=null?`${r.contracts} ${p.riskSym||'ES'}`:'—'):''}</div>
+      ${row(p.riskSplit&&p.riskSplit!=='even'?'1st trade risk':'Risk / trade',m(r.perTrade))}${p.riskMode?row('Risk type',p.riskMode==='static'?'Static':'Dynamic'):''}${p.riskMode==='static'?row('Stop',r.stop?`${r.stop} pts`:'—')+row('Size',r.contracts!=null?`${r.contracts} ${p.riskSym||'ES'}`:'—'):''}</div>
     ${djScenHTML(p,r,key)}
     <div class="dj-sub">Market context</div>
     <div class="dj-bias"><div><span>Condition</span>${chip(COND,p.condition)}</div><div><span>Playbook</span>${CTX_PLAY[p.condition]?`<span class="dj-chip ${COND[p.condition][1]}">${CTX_PLAY[p.condition].ic} ${CTX_PLAY[p.condition].t}</span>`:'<span class="dj-chip">Not set</span>'}</div>${p.vix?`<div><span>VIX</span><span class="dj-chip">${VIX_REG.find(x=>x[0]===p.vix)?.[1]||''}</span></div>`:''}${p.vaPos?`<div><span>Vs value area</span><span class="dj-chip ${VA_POS.find(x=>x[0]===p.vaPos)[2]}">${VA_POS.find(x=>x[0]===p.vaPos)[1]}</span></div>`:''}${p.vsClose?`<div><span>Vs yesterday's close</span><span class="dj-chip ${p.vsClose==='above'?'bull':'bear'}">${p.vsClose==='above'?'▲ Above':'▼ Below'}</span></div>`:''}</div>
@@ -2931,7 +2944,14 @@ function dayLive(key,r){
 // "Max trades" in the plan means max LOSSES: only losing trades use up an attempt; wins and breakevens don't.
 // Allowed risk per attempt = (loss budget left + a share of today's profit, default 25%) ÷ losses left
 function djProfitPct(p){return 0;} // 'Add profit to risk' was removed
-function djAllowed(p,lossLeft,pnl,lossesLeft){return lossesLeft>0?(lossLeft+Math.max(0,pnl)*djProfitPct(p)/100)/lossesLeft:0;}
+// Allowed risk for the next attempt follows the risk split. Static: that loss's fixed share of the max loss.
+// Dynamic: the loss left, shared out in the same proportions over the losses left (even split = loss left ÷ losses left).
+function djAllowed(p,lossLeft,pnl,lossesLeft){
+  if(lossesLeft<=0)return 0;
+  const r=pmRiskNums(p),used=Math.min(r.n-1,Math.max(0,r.n-lossesLeft)),w=r.w;
+  if(p.riskMode==='static')return Math.min(lossLeft,r.maxLoss*w[used]);
+  const rest=w.slice(used).reduce((a,b)=>a+b,0);return rest>0?lossLeft*w[used]/rest:lossLeft/lossesLeft;
+}
 // Whole contracts: never above the allowed risk (rounded down), and cut to just what a 2R win needs for the pace
 function djCt(each,allowed,pace){
   const exact=each?allowed/each:0,riskCt=Math.max(0,Math.floor(exact+1e-9));
@@ -3757,15 +3777,29 @@ function pmRiskHTML(p){
       <div class="fg"><label>Max losses</label>${num('maxTrades','e.g. 3')}</div>
       <div class="fg"><label>Instrument</label><select data-r="riskSym" onchange="pmSet('riskSym',this.value);pmRiskRender()">${syms.map(x=>`<option${x===sym?' selected':''}>${x}</option>`).join('')}</select></div>
     </div>
-    <div class="pm-risk-note">${p.riskMode==='dynamic'?'⟳ <b>Dynamic:</b> risk per trade is reworked after every trade: loss you have left today ÷ losses you have left.':st?'▬ <b>Static:</b> the same risk and size on every trade, set by your stop size.':'Pick a risk type: dynamic (re-paced after each trade) or static (same size every trade).'}</div>
+    <div class="rs"><label>Risk split per loss</label>
+      <div class="pm-seg rs-seg">${RISK_SPLITS.map(([k,l,d])=>`<button type="button" class="${(p.riskSplit||'even')===k?'on':''}" title="${d}" onclick="pmSplitPick('${k}')">${l}</button>`).join('')}</div>
+      ${(p.riskSplit||'even')==='custom'?pmSplitInHTML(p):''}</div>
+    <div class="pm-risk-note">${p.riskMode==='dynamic'?'⟳ <b>Dynamic:</b> after every trade, the loss you have left is shared over the losses you have left, in the split\'s proportions.':st?'▬ <b>Static:</b> each loss has a fixed risk from the split, and your stop size sets the contracts.':'Pick a risk type: dynamic (re-paced after each trade) or static (same size every trade).'}</div>
     <div class="pm-calc" id="pmRiskOut">${pmRiskOutHTML(p)}</div>`;
+}
+// Risk split: how the max daily loss is shared across the max losses (fractions of the max loss, one per loss)
+const RISK_SPLITS=[['even','Even','Same amount on every loss'],['heavy','Heavy first','50% on the first loss, the rest shared'],['scale','Scale down','Each loss gets half the one before'],['custom','Custom','Set the % for each loss']];
+function pmSplitW(p,n){
+  const k=p.riskSplit||'even';
+  if(k==='heavy'&&n>1)return[.5,...Array(n-1).fill(.5/(n-1))];
+  if(k==='scale'){const g=Array.from({length:n},(_,i)=>Math.pow(.5,i)),t=g.reduce((a,b)=>a+b,0);return g.map(x=>x/t);}
+  if(k==='custom'){const c=Array.from({length:n},(_,i)=>Math.max(0,+(p.riskCustom||[])[i]||0)/100);if(c.some(x=>x>0))return c;}
+  return Array(n).fill(1/n);
 }
 function pmRiskNums(p){
   const acct=+p.acctSize||+settings.startingBalance||50000,lp=+p.lossPct||0,tp=+p.targetPct||0,n=Math.max(1,Math.floor(+p.maxTrades||1));
   const maxLoss=lp?acct*lp/100:(+p.maxLoss||0),target=tp?acct*tp/100:(+p.target||0);
-  const perTrade=maxLoss?maxLoss/n:0,pv=PT_VAL[p.riskSym||'ES']||50,stop=p.riskMode==='static'?+p.stopPts||0:0; // stop size only for static risk
-  const contracts=perTrade&&stop?Math.floor(perTrade/(stop*pv)+1e-9):null; // whole contracts, never above risk per attempt
-  return{acct,maxLoss,target,perTrade,n,stop,pv,contracts,perTradeTarget:target?target/n:0};
+  const w=pmSplitW(p,n),splits=w.map(x=>maxLoss*x);
+  const perTrade=maxLoss?splits[0]:0,pv=PT_VAL[p.riskSym||'ES']||50,stop=p.riskMode==='static'?+p.stopPts||0:0; // stop size only for static risk
+  const ctrOf=v=>v&&stop?Math.floor(v/(stop*pv)+1e-9):null; // whole contracts, never above the risk for that loss
+  const contracts=ctrOf(perTrade);
+  return{acct,maxLoss,target,perTrade,n,stop,pv,contracts,w,splits,splitCtr:splits.map(ctrOf),perTradeTarget:target?target/n:0};
 }
 function pmRiskOutHTML(p){
   const r=pmRiskNums(p),m=v=>v?fmoney(v):'—';
@@ -3773,11 +3807,26 @@ function pmRiskOutHTML(p){
   const ctr=r.contracts==null?'—':r.contracts<1?'0':r.contracts;
   return c('Max loss today',m(r.maxLoss),'var(--red)',p.lossPct?`${p.lossPct}% of ${fmoney(r.acct)}`:'pick a %')
     +c('Daily target',m(r.target),'var(--green)',p.targetPct?`${p.targetPct}% of ${fmoney(r.acct)}`:'pick a %')
-    +c('Risk per trade',m(r.perTrade),'',r.maxLoss?`${fmoney(r.maxLoss)} ÷ ${r.n} loss${r.n>1?'es':''}`:'')
+    +((p.riskSplit||'even')==='even'?c('Risk per trade',m(r.perTrade),'',r.maxLoss?`${fmoney(r.maxLoss)} ÷ ${r.n} loss${r.n>1?'es':''}`:'')
+      :c('1st trade risk',m(r.perTrade),'',r.maxLoss?`${Math.round(r.w[0]*100)}% of max loss`:''))
     +(p.riskMode==='static'?c('Max contracts',ctr,r.contracts===0?'var(--red)':'',pmCtrSub(p,r)):'')
-    +c('Target per trade',m(r.perTradeTarget),'',r.maxLoss&&r.target?`Target is ${(r.target/r.maxLoss).toFixed(1)}× max loss`:'');
+    +c('Target per trade',m(r.perTradeTarget),'',r.maxLoss&&r.target?`Target is ${(r.target/r.maxLoss).toFixed(1)}× max loss`:'')
+    +pmSplitBarHTML(p,r);
 }
+function pmSplitInHTML(p){const n=pmRiskNums(p).n,c=p.riskCustom||[];
+  return`<div class="rs-cust" id="pmSplitIn" data-n="${n}">${Array.from({length:n},(_,i)=>`<label><span>Loss ${i+1}</span><input type="number" min="0" max="100" step="1" value="${esc(c[i]??'')}" placeholder="${Math.round(100/n)}" oninput="pmSplitSet(${i},this.value)"><i>%</i></label>`).join('')}</div>`;}
+function pmSplitPick(k){const p=pmGet();p.riskSplit=k;if(k==='custom'&&!(p.riskCustom||[]).some(x=>+x>0)){const n=pmRiskNums(p).n;p.riskCustom=Array.from({length:n},(_,i)=>String(i<n-1?Math.floor(100/n):100-Math.floor(100/n)*(n-1)));}p.updated=new Date().toISOString();saveDayData();setDayStatus();const el=document.getElementById('pmRiskBox');if(el)el.innerHTML=pmRiskHTML(p);}
+function pmSplitSet(i,v){queueDaySave(()=>{const p=pmGet();const c=[...(p.riskCustom||[])];c[i]=v;p.riskCustom=c;p.updated=new Date().toISOString();});pmRiskRender();}
 function pmRiskMode(v){const p=pmGet();p.riskMode=v;p.updated=new Date().toISOString();saveDayData();setDayStatus();const el=document.getElementById('pmRiskBox');if(el)el.innerHTML=pmRiskHTML(p);}
+// Bar: the max daily loss cut into one block per loss, sized by the split
+const RS_COLS=['#f0575a','#f07a3c','#e8a93a','#d65caa','#6c5dd3','#3898ec','#14b8a6','#2db87d'];
+function pmSplitBarHTML(p,r){
+  const tot=r.w.reduce((a,b)=>a+b,0),pct=x=>Math.round(x*1000)/10;
+  const warn=(p.riskSplit==='custom'&&Math.abs(tot-1)>.005)?`<div class="rs-warn">Your custom split adds up to ${pct(tot)}%${tot>1?': the last losses would go past your max loss':'. The rest of your max loss goes unused'}.</div>`:'';
+  return`<div class="rs-bar-wrap"><div class="rs-bar-h"><span>How your max loss is split</span><b>${r.maxLoss?fmoney(r.maxLoss):'pick a max loss %'}</b></div>
+    <div class="rs-bar">${r.w.map((x,i)=>`<div style="flex:${Math.max(x,.0001)};background:${RS_COLS[i%RS_COLS.length]}" title="Loss ${i+1}: ${pct(x)}%"><b>L${i+1}</b><span>${pct(x)}%</span></div>`).join('')}</div>
+    <div class="rs-legend">${r.w.map((x,i)=>`<div><i style="background:${RS_COLS[i%RS_COLS.length]}"></i>Loss ${i+1}: <b>${r.maxLoss?fmoney(r.splits[i]):pct(x)+'%'}</b>${r.splitCtr[i]!=null?` · ${r.splitCtr[i]} ${p.riskSym||'ES'}`:''}</div>`).join('')}</div>${warn}</div>`;
+}
 function pmCtrSub(p,r){
   if(!r.stop)return'enter a stop size';if(!r.perTrade)return'pick a max loss %';
   const each=r.stop*r.pv,exact=r.perTrade/each,ex=+exact.toFixed(2),c=r.contracts;
@@ -3812,6 +3861,7 @@ function pmRiskRender(){
   // Old $ fields only count for days planned before the % dropdowns; once a % is picked or cleared they go away
   if(p.lossPct!==undefined)delete p.maxLoss;if(p.targetPct!==undefined)delete p.target;
   const el=document.getElementById('pmRiskOut');if(el)el.innerHTML=pmRiskOutHTML(p);pmMeterRender();
+  const si=document.getElementById('pmSplitIn');if(si&&+si.dataset.n!==r.n)si.outerHTML=pmSplitInHTML(p);
 }
 function planViewHTML(key){
   const p=premarket[key]||{};
