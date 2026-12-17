@@ -703,6 +703,20 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .ctx-card small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);font-weight:700;}
 .ctx-card b{font-size:18px;font-weight:800;color:var(--cc);}.ctx-card.none b{font-size:14px;color:var(--text);}
 .ctx-card p{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--text2);}.ctx-card.none p{margin-top:2px;}
+.ctx-calc{margin-top:12px;}
+.ctx-ins{display:flex;flex-wrap:wrap;gap:5px;}
+.ctx-in{font-size:11.5px;padding:4px 8px;border-radius:12px;border:1px solid var(--border2);color:var(--text3);}
+.ctx-in b{color:var(--text);font-weight:700;}.ctx-in.miss b{color:var(--text3);font-weight:500;font-style:italic;}
+.ctx-in.bull b{color:var(--green);}.ctx-in.bear b{color:var(--red);}
+.ctx-res{margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--border2);}
+.ctx-res span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;color:var(--text3);}
+.ctx-res b{font-size:16px;font-weight:800;}
+.ctx-res small{display:block;font-size:12px;line-height:1.45;color:var(--text2);margin-top:3px;}
+.ctx-res.imbUp{background:var(--green-dim);border-color:var(--green);}.ctx-res.imbUp b{color:var(--green);}
+.ctx-res.imbDown{background:var(--red-dim);border-color:var(--red);}.ctx-res.imbDown b{color:var(--red);}
+.ctx-res.balance{background:var(--accent-soft);border-color:var(--accent);}.ctx-res.balance b{color:var(--accent);}
+.ctx-res.miss{font-size:12px;color:var(--text3);border-style:dashed;}.ctx-res.miss b{font-size:12px;color:var(--text2);}
+.ctx-over{margin-top:6px;font-size:12px;color:var(--yellow);font-weight:600;}.ctx-over a{color:var(--accent);margin-left:4px;}
 .ctx-close{margin-top:10px;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:600;line-height:1.4;}
 .ctx-close.ok{background:var(--green-dim);color:var(--green);border:1px solid var(--green);}
 .ctx-close.warn{background:var(--yellow-dim);color:var(--yellow);border:1px solid var(--yellow);}
@@ -2864,7 +2878,7 @@ function djOverviewHTML(key){
       ${row('Risk / trade',m(r.perTrade))}${row('Stop',r.stop?`${r.stop} pts`:'—')}${row('Size',r.contracts!=null?`${r.contracts} ${p.riskSym||'ES'}`:'—')}</div>
     ${djScenHTML(p,r,key)}
     <div class="dj-sub">Market context</div>
-    <div class="dj-bias"><div><span>Condition</span>${chip(COND,p.condition)}</div><div><span>Playbook</span>${CTX_PLAY[p.condition]?`<span class="dj-chip ${COND[p.condition][1]}">${CTX_PLAY[p.condition].ic} ${CTX_PLAY[p.condition].t}</span>`:'<span class="dj-chip">Not set</span>'}</div>${p.vaPos?`<div><span>Vs value area</span><span class="dj-chip ${VA_POS.find(x=>x[0]===p.vaPos)[2]}">${VA_POS.find(x=>x[0]===p.vaPos)[1]}</span></div>`:''}${p.vsClose?`<div><span>Vs yesterday's close</span><span class="dj-chip ${p.vsClose==='above'?'bull':'bear'}">${p.vsClose==='above'?'▲ Above':'▼ Below'}</span></div>`:''}</div>
+    <div class="dj-bias"><div><span>Condition</span>${chip(COND,p.condition)}</div><div><span>Playbook</span>${CTX_PLAY[p.condition]?`<span class="dj-chip ${COND[p.condition][1]}">${CTX_PLAY[p.condition].ic} ${CTX_PLAY[p.condition].t}</span>`:'<span class="dj-chip">Not set</span>'}</div>${p.vix?`<div><span>VIX</span><span class="dj-chip">${VIX_REG.find(x=>x[0]===p.vix)?.[1]||''}</span></div>`:''}${p.vaPos?`<div><span>Vs value area</span><span class="dj-chip ${VA_POS.find(x=>x[0]===p.vaPos)[2]}">${VA_POS.find(x=>x[0]===p.vaPos)[1]}</span></div>`:''}${p.vsClose?`<div><span>Vs yesterday's close</span><span class="dj-chip ${p.vsClose==='above'?'bull':'bear'}">${p.vsClose==='above'?'▲ Above':'▼ Below'}</span></div>`:''}</div>
     ${p.conditionWhy||p.biasWhy?`<div class="dj-why">${esc(p.conditionWhy||p.biasWhy)}</div>`:''}
     ${pmHasContent(p)?'':`<div class="pm-meter-note" style="margin-top:8px">No premarket plan yet. ${go}Fill it in →</a></div>`}
     ${p.stopRule?`<div class="dj-why" style="margin-top:6px"><b>Stop rule:</b> ${esc(p.stopRule)}</div>`:''}`;
@@ -3338,7 +3352,7 @@ function pmVaPosHTML(p){
   return`${bar}<div class="va-side"><div class="pm-seg">${VA_POS.map(([v,l,c])=>`<button type="button" data-v="${v}" class="${c}${p.vaPos===v?' on':''}" onclick="pmVaPick('${v}')">${l}</button>`).join('')}</div>
     <div class="va-note">${cur?cur[3]:`Pick where price is trading vs PDVAH${num(p.vah)?' ('+num(p.vah)+')':''} and PDVAL${num(p.val)?' ('+num(p.val)+')':''}.`}</div></div>`;
 }
-function pmVaPick(v){const p=pmGet();p.vaPos=p.vaPos===v?'':v;p.updated=new Date().toISOString();saveDayData();setDayStatus();const el=document.getElementById('pmVaPos');if(el)el.innerHTML=pmVaPosHTML(p);}
+function pmVaPick(v){const p=pmGet();p.vaPos=p.vaPos===v?'':v;p.updated=new Date().toISOString();saveDayData();setDayStatus();const el=document.getElementById('pmVaPos');if(el)el.innerHTML=pmVaPosHTML(p);pmCtxAuto();}
 function pmLvls(p){return Array.isArray(p.lvls)&&p.lvls.length?p.lvls:[{id:'_new',name:'',price:''}];}
 function pmLvlsOwn(p){if(!Array.isArray(p.lvls)||!p.lvls.length)p.lvls=[{id:'_new',name:'',price:''}];return p.lvls;}
 function pmLvlsHTML(p){return pmLvls(p).map((x,i)=>`<div class="lv-row" data-id="${x.id}"><span class="lv-n">${i+1}</span>
@@ -3415,7 +3429,36 @@ function pmCtxHTML(p){
   return`<div class="ctx-card ${pl.k}"><div class="ctx-top"><div class="ctx-ic">${pl.ic}</div><div><small>Today's playbook</small><b>${pl.t}</b></div></div>
     ${ctxSVG(pl.k,p)}<p>${pl.d}</p>${(n=>n?`<div class="ctx-close ${n[0]}">${n[0]==='ok'?'✓':n[0]==='warn'?'⚠':'↕'} ${n[1]}</div>`:p.vsClose?'':'<div class="ctx-close none">Pick above or below yesterday\'s close to check it.</div>')(ctxCloseNote(p))}</div>`;
 }
-function pmCtxRender(){const el=document.getElementById('pmCtx');if(el)el.innerHTML=pmCtxHTML(pmGet());}
+function pmCtxRender(){const p=pmGet(),el=document.getElementById('pmCtx');if(el)el.innerHTML=pmCtxHTML(p);const c=document.getElementById('pmCtxCalc');if(c)c.innerHTML=pmCtxCalcHTML(p);}
+// Condition calculator: value-area position + yesterday's close, with the VIX regime setting how much agreement a trend call needs
+const VIX_REG=[['low','Low <15',3,'Low VIX: tight ranges, moves tend to revert. Value area and close must agree to call a trend.'],
+  ['normal','Mid 15–20',2,'Mid VIX: price outside value calls a trend, unless the close disagrees.'],
+  ['elev','High 20–30',1,'High VIX: trend days are more likely. Use wider stops and smaller size.'],
+  ['high','Extreme 30+',1,'Extreme VIX: violent swings both ways. Cut size and expect fast moves.']];
+const COND_LBL={balance:'Balanced',imbUp:'Imbalanced up',imbDown:'Imbalanced down'};
+function ctxCalc(p){
+  if(!p.vaPos)return null;
+  const vx=VIX_REG.find(x=>x[0]===p.vix),need=vx?vx[2]:2;
+  const d={above:2,inside:0,below:-2}[p.vaPos]+({above:1,below:-1}[p.vsClose]||0);
+  return{cond:Math.abs(d)>=need?(d>0?'imbUp':'imbDown'):'balance',d,need,vx};
+}
+function pmCtxCalcHTML(p){
+  const c=ctxCalc(p),va={above:'Above PDVAH',inside:'Inside value',below:'Below PDVAL'}[p.vaPos];
+  const chip=(l,v,cls)=>`<span class="ctx-in${v?'':' miss'}${cls?' '+cls:''}">${l}: <b>${v||'not set'}</b></span>`;
+  const ins=`<div class="ctx-ins">${chip('Value area',va,p.vaPos==='above'?'bull':p.vaPos==='below'?'bear':'')}${chip('Close',p.vsClose==='above'?'▲ Above':p.vsClose==='below'?'▼ Below':'',p.vsClose==='above'?'bull':p.vsClose==='below'?'bear':'')}${chip('VIX',c?.vx?c.vx[1]:VIX_REG.find(x=>x[0]===p.vix)?.[1],'')}</div>`;
+  if(!c)return`${ins}<div class="ctx-res miss">Set <b>Where is price now?</b> in Key levels to calculate the condition.</div>`;
+  const why=c.d===0?'Price is inside value with no lean from the close.':Math.abs(c.d)<c.need?`Signals lean ${c.d>0?'up':'down'}, but not strongly enough${c.vx?' for this VIX regime':''}.`:`Value area${p.vsClose?' and close':''} point ${c.d>0?'up':'down'}${c.vx&&c.need<2?' and the VIX regime favors trend days':''}.`;
+  const over=p.condition&&p.condition!==c.cond;
+  return`${ins}<div class="ctx-res ${c.cond}"><span>Calculated condition</span><b>${COND_LBL[c.cond]}</b><small>${why}${c.vx?' '+c.vx[3]:' Pick a VIX regime to fine-tune.'}</small>
+    ${over?`<div class="ctx-over">You set ${COND_LBL[p.condition]}. <a href="#" onclick="event.preventDefault();pmCtxAuto(true)">Use calculated</a></div>`:''}</div>`;
+}
+// Apply the calculated condition (inputs changed, or "Use calculated" pressed)
+function pmCtxAuto(){
+  const p=pmGet(),c=ctxCalc(p);
+  if(c&&p.condition!==c.cond){p.condition=c.cond;p.updated=new Date().toISOString();saveDayData();setDayStatus();
+    document.querySelectorAll('#pmCondSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===c.cond));}
+  pmCtxRender();
+}
 
 /* ── Mindset check (premarket card 1): sleep hours, a focus test and a money / ego check → trade or sit out ── */
 const MIND_ROWS=[['sleep','😴','Sleep'],['focus','🎯','Focus'],['mood','💰','Money mood']];
@@ -3694,8 +3737,10 @@ function planViewHTML(key){
       <div class="pm-card full">
         <div class="pm-h"><span class="n">2</span>Market context</div>
         <div class="pm-2col">
-          <div class="fg"><label>Condition</label>${seg('condition',[['balance','Balanced','neu'],['imbUp','Imbalanced up','bull'],['imbDown','Imbalanced down','bear']]).replace(/onclick="pmPick\('condition','([^']+)',this\)"/g,`onclick="pmPick('condition','$1',this);pmCtxRender()"`)}
-            <label style="margin-top:12px">Price vs yesterday's close</label>${seg('vsClose',[['above','▲ Above','bull'],['below','▼ Below','bear']]).replace(/onclick="pmPick\('vsClose','([^']+)',this\)"/g,`onclick="pmPick('vsClose','$1',this);pmCtxRender()"`)}
+          <div class="fg"><label>Price vs yesterday's close</label>${seg('vsClose',[['above','▲ Above','bull'],['below','▼ Below','bear']]).replace(/onclick="pmPick\('vsClose','([^']+)',this\)"/g,`onclick="pmPick('vsClose','$1',this);pmCtxAuto()"`)}
+            <label style="margin-top:12px">VIX regime</label>${seg('vix',VIX_REG.map(([v,l])=>[v,l,'neu'])).replace(/onclick="pmPick\('vix','([^']+)',this\)"/g,`onclick="pmPick('vix','$1',this);pmCtxAuto()"`)}
+            <div class="ctx-calc" id="pmCtxCalc">${pmCtxCalcHTML(p)}</div>
+            <label style="margin-top:12px">Condition</label><div id="pmCondSeg">${seg('condition',[['balance','Balanced','neu'],['imbUp','Imbalanced up','bull'],['imbDown','Imbalanced down','bear']]).replace(/onclick="pmPick\('condition','([^']+)',this\)"/g,`onclick="pmPick('condition','$1',this);pmCtxRender()"`)}</div>
             <div style="margin-top:10px">${ta('conditionWhy','Why? e.g. Opened inside yesterday\'s value, rotating between VAH and VAL',3)}</div></div>
           <div class="ctx" id="pmCtx">${pmCtxHTML(p)}</div>
         </div>
