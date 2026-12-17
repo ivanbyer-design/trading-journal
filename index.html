@@ -816,14 +816,13 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .va-side{flex:1;min-width:0;}
 .va-pos .pm-seg button{min-width:0;height:32px;font-size:12px;}
 .va-note{font-size:12px;color:var(--text3);margin-top:6px;line-height:1.4;}
-.lv-grp{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);margin:12px 0 6px;}
-.pm-h+.lv-grp{margin-top:0;}
 .lv-tag{height:32px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800;letter-spacing:.3px;}
 .lv-tag.vah,.lv-name.vah{background:var(--green-dim);color:var(--green);}
 .lv-tag.poc,.lv-name.poc{background:var(--yellow-dim);color:var(--yellow);}
 .lv-tag.val,.lv-name.val{background:var(--red-dim);color:var(--red);}
 .lv-name.vah,.lv-name.poc,.lv-name.val{font-weight:800;border-color:currentColor;}
 #pmLvls:empty{display:none;}
+.lv-empty{font-size:12px;color:var(--text3);padding:10px;border:1px dashed var(--border2);border-radius:10px;}
 .lv-quick{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
 .lv-chip{height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-family:var(--font-d);font-size:12px;font-weight:700;cursor:pointer;}
 .lv-chip:hover{border-color:var(--accent);color:var(--accent);}
@@ -3376,20 +3375,29 @@ function pmVaPosHTML(p){
     <div class="va-note">${cur?cur[3]:`Pick where price is trading vs yVAH${num(p.vah)?' ('+num(p.vah)+')':''} and yVAL${num(p.val)?' ('+num(p.val)+')':''}.`}</div></div>`;
 }
 function pmVaPick(v){const p=pmGet();p.vaPos=p.vaPos===v?'':v;p.updated=new Date().toISOString();saveDayData();setDayStatus();const el=document.getElementById('pmVaPos');if(el)el.innerHTML=pmVaPosHTML(p);pmCtxAuto();}
-const LV_FIXED=[['Previous day value area',[['vah','yVAH','vah'],['poc','yPOC','poc'],['val','yVAL','val']]],
-  ['Overnight value area',[['onVah','OVAH','vah'],['onPoc','OPOC','poc'],['onVal','OVAL','val']]]];
+// Value-area levels with their own fields (yVAH/yPOC/yVAL feed the playbook graphics). Only shown once added (p.lvOn) or given a price.
+const LV_FIXED=[['vah','yVAH','vah'],['poc','yPOC','poc'],['val','yVAL','val'],['onVah','OVAH','vah'],['onPoc','OPOC','poc'],['onVal','OVAL','val']];
+function lvFixOn(p){const on=new Set(p.lvOn||[]);return LV_FIXED.filter(([f])=>on.has(f)||String(p[f]??'').trim()!=='');}
+function pmLvlFixAdd(f){const p=pmGet(),on=new Set(p.lvOn||[]);if(!on.has(f)&&String(p[f]??'').trim()===''){on.add(f);p.lvOn=[...on];p.updated=new Date().toISOString();saveDayData();}pmLvlRender();document.querySelector(`#pmLvls .lv-px[data-f="${f}"]`)?.focus();}
+function pmLvlFixDel(f){const p=pmGet();p.lvOn=(p.lvOn||[]).filter(x=>x!==f);if(!p.lvOn.length)delete p.lvOn;delete p[f];p.updated=new Date().toISOString();saveDayData();pmLvlRender();if(f==='vah'||f==='val'||f==='poc')pmCtxRender();}
 // Enter in a price box jumps to the next price box
 function pmLvlNext(e,el){if(e.key!=='Enter')return;e.preventDefault();const all=[...document.querySelectorAll('.lv-px')],n=all[all.indexOf(el)+1];if(n)n.focus();else pmLvlAdd();}
 function pmLvls(p){return Array.isArray(p.lvls)?p.lvls:[];}
 function pmLvlsOwn(p){if(!Array.isArray(p.lvls))p.lvls=[];return p.lvls;}
 function lvTag(name){const n=(name||'').toLowerCase(),tok=n.split(/[^a-z]+/),has=k=>tok.some(t=>new RegExp('^[a-z]{0,3}'+k+'$').test(t));return tok.includes('demand')?'vah':tok.includes('supply')?'val':has('vah')||/value area high/.test(n)?'vah':has('poc')?'poc':has('val')||/value area low/.test(n)?'val':'';}
-function pmLvlsHTML(p){return pmLvls(p).map(x=>`<div class="lv-row" data-id="${x.id}">
+function pmLvlsHTML(p){
+  const fixed=lvFixOn(p).map(([f,l,t])=>`<div class="lv-row"><span class="lv-tag ${t}">${l}</span>
+  <input class="lv-px" type="number" inputmode="decimal" step="any" data-f="${f}" value="${esc(p[f]??'')}" placeholder="Price" oninput="pmSet('${f}',this.value)" onkeydown="pmLvlNext(event,this)">
+  <button type="button" class="lv-del" title="Remove level" onclick="pmLvlFixDel('${f}')">✕</button></div>`).join('');
+  const own=pmLvls(p);if(!fixed&&!own.length)return'<div class="lv-empty">No levels yet. Tap the levels you want to watch below.</div>';
+  return fixed+own.map(x=>`<div class="lv-row" data-id="${x.id}">
   <input class="lv-name ${lvTag(x.name)}" value="${esc(x.name||'')}" placeholder="e.g. PWVAH" oninput="pmLvlSet('${x.id}','name',this.value);this.className='lv-name '+lvTag(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.focus()}">
   <input class="lv-px" type="number" inputmode="decimal" step="any" value="${esc(x.price??'')}" placeholder="Price" oninput="pmLvlSet('${x.id}','price',this.value)" onkeydown="pmLvlNext(event,this)">
-  <button type="button" class="lv-del" title="Remove level" onclick="pmLvlDel('${x.id}')">✕</button></div>`).join('');}
+  <button type="button" class="lv-del" title="Remove level" onclick="pmLvlDel('${x.id}')">✕</button></div>`).join('');
+}
 const LV_QUICK=[['PWVAH','PWVAH'],['PWPOC','PWPOC'],['PWVAL','PWVAL'],['wVAH','wVAH'],['wPOC','wPOC'],['wVAL','wVAL']];
-function pmLvlQuickHTML(p){const have=new Set(pmLvls(p).map(x=>(x.name||'').trim().toLowerCase()));
-  return LV_QUICK.map(([s,n])=>`<button type="button" class="lv-chip${have.has(n.toLowerCase())?' on':''}" title="${n}" onclick="pmLvlQuick('${n}')">${have.has(n.toLowerCase())?'✓':'+'} ${s}</button>`).join('')
+function pmLvlQuickHTML(p){const have=new Set(pmLvls(p).map(x=>(x.name||'').trim().toLowerCase())),fon=new Set(lvFixOn(p).map(x=>x[0]));
+  return LV_FIXED.map(([f,l])=>`<button type="button" class="lv-chip${fon.has(f)?' on':''}" onclick="pmLvlFixAdd('${f}')">${fon.has(f)?'✓':'+'} ${l}</button>`).join('')+LV_QUICK.map(([s,n])=>`<button type="button" class="lv-chip${have.has(n.toLowerCase())?' on':''}" title="${n}" onclick="pmLvlQuick('${n}')">${have.has(n.toLowerCase())?'✓':'+'} ${s}</button>`).join('')
     +`<button type="button" class="lv-chip sup" onclick="pmLvlZoneAdd('Supply')">+ Supply</button><button type="button" class="lv-chip dem" onclick="pmLvlZoneAdd('Demand')">+ Demand</button>`;}
 // Supply / Demand: you can have several, so each tap adds a new row
 function pmLvlZoneAdd(name){const p=pmGet(),x={id:stUid(),name,price:''};pmLvlsOwn(p).push(x);p.updated=new Date().toISOString();saveDayData();pmLvlRender();document.querySelector(`#pmLvls .lv-row[data-id="${x.id}"] .lv-px`)?.focus();}
@@ -3681,7 +3689,7 @@ function focusTestEnd(){
     <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1" onclick="focusTestStart()">↻ Retake</button><button class="btn primary" style="flex:1" onclick="focusTestClose()">Done</button></div>`);
 }
 function mindFtStats(t){return`<div class="mind-ft">${FQ_SETS.map(([ic,,,sh],i)=>`<div><b>${t.sets[i]}<small>/3</small></b><span>${ic} ${sh}</span></div>`).join('')}</div>`;}
-/* ── Risk calculator (premarket card 6) ── */
+/* ── Risk calculator (premarket card 5) ── */
 const PT_VAL={ES:50,NQ:20,MES:5,MNQ:2,YM:5,MYM:.5,RTY:50,M2K:5,CL:1000,MCL:100,GC:100,MGC:10};
 const RISK_PCTS=['1',...Array.from({length:20},(_,i)=>String((i+1)*5))]; // 1%, 5%, 10% … 100%
 function pmRiskHTML(p){
@@ -3781,9 +3789,6 @@ function planViewHTML(key){
       </div>
       <div class="pm-card">
         <div class="pm-h"><span class="n">3</span>Key levels</div>
-        ${LV_FIXED.map(([g,rows])=>`<div class="lv-grp">${g}</div><div class="lv-list">${rows.map(([f,l,t])=>`<div class="lv-row fixed"><span class="lv-tag ${t}">${l}</span>
-          <input class="lv-px" type="number" inputmode="decimal" step="any" data-f="${f}" value="${esc(p[f]??'')}" placeholder="Price" oninput="pmSet('${f}',this.value)" onkeydown="pmLvlNext(event,this)"><span></span></div>`).join('')}</div>`).join('')}
-        <div class="lv-grp">More levels</div>
         <div class="lv-list" id="pmLvls">${pmLvlsHTML(p)}</div>
         <div class="lv-quick" id="pmLvlQuick">${pmLvlQuickHTML(p)}</div>
         <button type="button" class="btn lv-add" onclick="pmLvlAdd()">+ Add level</button>
@@ -3797,16 +3802,16 @@ function planViewHTML(key){
         <button type="button" class="nw-copy" onclick="pmNewsToNotes(this)">Copy into notes →</button>
       </div>
       <div class="pm-card full">
-        <div class="pm-h"><span class="n">5</span>Game plan</div>
+        <div class="pm-h"><span class="n">5</span>Risk rules for today</div>
+        ${pmRiskHTML(p)}
+        <div style="margin-top:10px">${ta('stopRule','When do I stop for the day? e.g. 2 losses in a row',2)}</div>
+      </div>
+      <div class="pm-card full">
+        <div class="pm-h"><span class="n">6</span>Game plan</div>
         <div class="pm-levels" style="grid-template-columns:1fr 1fr;gap:12px">
           <div class="fg"><label>A+ setup I'm waiting for</label>${ta('setup','e.g. Opening range break and retest of ONH, with volume',3)}</div>
           <div class="fg"><label>If / then scenarios</label>${ta('scenarios','If we accept back inside value → target the POC, then VAL.\nIf we hold above VAH → look for longs on pullbacks to it.',3)}</div>
         </div>
-      </div>
-      <div class="pm-card">
-        <div class="pm-h"><span class="n">6</span>Risk rules for today</div>
-        ${pmRiskHTML(p)}
-        <div style="margin-top:10px">${ta('stopRule','When do I stop for the day? e.g. 2 losses in a row',2)}</div>
       </div>
       <div class="pm-card">
         <div class="pm-h"><span class="n">7</span>Pre-session checklist</div>
