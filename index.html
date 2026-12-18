@@ -651,6 +651,13 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .ds-ul li::before{content:'';position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:1px;background:var(--accent);}
 .ds-empty{font-size:13px;color:var(--text3);line-height:1.5;}
 .ds-empty a{color:var(--accent);}
+.dsr{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);--rc:var(--text3);}
+.dsr .ds-l{display:flex;justify-content:space-between;}.dsr .ds-l a{text-transform:none;letter-spacing:0;font-size:11.5px;color:var(--accent);text-decoration:none;}
+.dsr.yes{--rc:var(--green);}.dsr.partly{--rc:#f5a524;}.dsr.no{--rc:var(--red);}
+.dsr-v{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;border:1px solid var(--rc);background:color-mix(in srgb,var(--rc) 10%,transparent);margin-bottom:6px;}
+.dsr-v span{width:26px;height:26px;border-radius:50%;background:var(--rc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;}
+.dsr-v b{font-size:14px;font-weight:800;color:var(--rc);}
+.dsr-empty{font-size:12.5px;color:var(--text3);}.dsr-empty a{color:var(--accent);}
 .ds-rv{display:inline-block;padding:1px 8px;border-radius:6px;font-weight:700;font-size:12px;margin-right:6px;}
 .ds-rv.yes{background:rgba(45,184,125,.15);color:var(--green);}.ds-rv.partly{background:rgba(245,165,36,.15);color:#f5a524;}.ds-rv.no{background:rgba(240,87,90,.15);color:var(--red);}
 @media(max-width:760px){.ds{grid-template-columns:1fr;}}
@@ -2990,12 +2997,10 @@ function daySummaryHTML(key,dt){
   const secs=[];
   const lines=(dayNotes[key]||'').split('\n').map(x=>x.trim()).filter(Boolean);
   if(lines.length)secs.push(['Journal notes',`<ul class="ds-ul">${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`]);
-  const RV={yes:'Yes',partly:'Partly',no:'No'};
-  if(RV[p.review]||tx(p.reviewWhy))secs.push(['Did I follow my plan?',`<div class="ds-t">${RV[p.review]?`<span class="ds-rv ${p.review}">${RV[p.review]}</span>`:''}${esc(tx(p.reviewWhy))}</div>`]);
   const notes=secs.length?secs.map(([l,h])=>`<div class="ds-sec"><div class="ds-l">${esc(l)}</div>${h}</div>`).join('')
     :`<div class="ds-empty">No journal notes for this day yet. Write them in the ${go('note','Daily journal')}.</div>`;
   return`<div class="ds">
-    <div class="pm-card"><div class="ds-h">Day notes${go('note','Edit in journal →')}</div>${dsPlanHTML(p,go)}${notes}</div>
+    <div class="pm-card"><div class="ds-h">Day notes${go('note','Edit in journal →')}</div>${dsPlanHTML(p,go)}${notes}${dsReviewHTML(p,go)}</div>
     <div class="pm-card"><div class="ds-h">Outcome of the day</div>${mkBlockHTML('note')}</div>
   </div>`;
 }
@@ -3590,6 +3595,13 @@ function pmLvlFixAdd(f){const p=pmGet(),on=new Set(p.lvOn||[]);if(!on.has(f)&&St
 function pmLvlFixDel(f){const p=pmGet();p.lvOn=(p.lvOn||[]).filter(x=>x!==f);if(!p.lvOn.length)delete p.lvOn;delete p[f];p.updated=new Date().toISOString();saveDayData();pmLvlRender();if(f==='vah'||f==='val'||f==='poc')pmCtxRender();}
 // Enter in a price box jumps to the next price box
 function pmLvlNext(e,el){if(e.key!=='Enter')return;e.preventDefault();const all=[...document.querySelectorAll('.lv-px')],n=all[all.indexOf(el)+1];if(n)n.focus();else pmLvlAdd();}
+// Day pop-up: the Daily Review from the journal (did I follow my plan + what I wrote)
+function dsReviewHTML(p,go){
+  const RV={yes:['✓','Followed my plan'],partly:['~','Partly followed my plan'],no:['✕','Did not follow my plan']},v=RV[p.review],why=String(p.reviewWhy||'').trim();
+  if(!v&&!why)return`<div class="dsr dsr-empty"><div class="ds-l">Daily review</div>Not reviewed yet. ${go('note','Review the day →')}</div>`;
+  return`<div class="dsr ${p.review||''}"><div class="ds-l">Daily review ${go('note','Edit →')}</div>
+    ${v?`<div class="dsr-v"><span>${v[0]}</span><b>${v[1]}</b></div>`:''}${why?`<div class="ds-t">${esc(why)}</div>`:''}</div>`;
+}
 // Day pop-up: the day's game plan (A+ setup + if / then scenarios), shown above the journal notes
 function dsPlanHTML(p,go){
   const setup=String(p.setup||'').trim(),sc=String(p.scenarios||'').split('\n').map(x=>x.trim()).filter(Boolean),pl=CTX_PLAY[p.condition],cn=ctxCloseNote(p);
