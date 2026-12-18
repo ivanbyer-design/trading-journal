@@ -1115,6 +1115,9 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .pc-pseg button{border:none;background:var(--surface2);color:var(--text2);font-size:12px;font-weight:700;padding:5px 11px;cursor:pointer;}
 .pc-pseg button+button{border-left:1px solid var(--border2);}
 .pc-pseg button.on{background:var(--green);color:#fff;}
+.tl-log{width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px dashed var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:13px;cursor:pointer;}
+.tl-log:hover{background:var(--accent);color:#fff;border-style:solid;}
+.tl-logged{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--green-dim);color:var(--green);font-size:12.5px;font-weight:700;}.tl-logged a{color:var(--green);}
 .pc-riskline{margin-bottom:10px;padding:6px 12px;border:2px solid var(--red);border-radius:10px;background:color-mix(in srgb,var(--red) 6%,transparent);display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:var(--font-d);}
 .pc-riskline>span{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text3);}
 .pc-riskline .pc-in input{font-size:14px;padding:7px 0;}
@@ -3393,7 +3396,32 @@ function djProgHTML(key){
         <div class="tl-bar"><i style="left:${a}%;width:${Math.max(wd,o.v?0:1.5)}%"></i><u style="left:${z}%"></u></div>
         <div class="tl-sub">${isFinite(o.pts)?fx(o.pts)+' pts · ':''}${o.v>=0?'+':'−'}${fmoney(Math.abs(o.v))}${o.ct?` · ${o.ct} ${o.sym||''}`:''}</div></div>`;}).join('')
       :'<div class="pm-meter-note">No trades logged yet — log each result with Win / BE / Loss in the Risk Plan.</div>'}
-    ${rows.length?'<div class="pm-meter-note" style="margin-top:2px">What-if results · not saved as trades</div>':''}</div>`;
+    ${rows.length?djLogBtnHTML(sim):''}</div>`;
+}
+// Send the meter's results to the day's trade log as real trades (same fields as a CSV import), once each
+function djLogBtnHTML(sim){
+  const left=sim.filter(x=>!(x&&x.tid&&trades.some(t=>t.id===x.tid))).length;
+  return left?`<button class="tl-log" onclick="djLogTrades()">＋ Add ${left} trade${left>1?'s':''} to the day's trade log</button><div class="pm-meter-note" style="margin-top:4px">Results above are what-if until you add them</div>`
+    :`<div class="tl-logged">✓ All in the trade log · <a href="#" onclick="event.preventDefault();setDayView('trades')">See them in the day summary →</a></div>`;
+}
+function djLogTrades(){
+  const key=selectedDay,d=djGet(key,true),st=djState(key),rows=djLogRows(key,st,d.sim||[]),p=premarket[key]||{};
+  const dir=djPos.dir||'LONG',sgn=dir==='LONG'?1:-1,ref=+djPos.entry||+p.yClose||0,acct=allAccounts()[0]||'Default';
+  const now=new Date(),isToday=dayKey(now.toISOString())===key,base=isToday?now.getTime():new Date(`${key}T09:30`).getTime();
+  let n=0;
+  d.sim=(d.sim||[]).map((x,i)=>{
+    if(x&&x.tid&&trades.some(t=>t.id===x.tid))return x;
+    const o=rows[i],sym=o.sym||st.sym,ct=+o.ct||1,pv=PT_VAL[sym]||50,pts=isFinite(o.pts)?o.pts:o.v/(ct*pv);
+    const entry=ref,exit=+(entry+sgn*pts).toFixed(2),id=(Date.now()+i).toString();
+    const t={id,account:acct,symbol:sym,direction:dir,entry,exit,contracts:ct,pnl:+o.v.toFixed(2),
+      date:new Date(isToday?base-(rows.length-i)*60000:base+i*60000).toISOString(),duration:'',setup:'',notes:'',emotions:[],source:'manual',fromMeter:true};
+    if(isFinite(o.r)&&o.r&&pts)t.stop=+(entry-sgn*Math.abs(pts/o.r)).toFixed(2);
+    trades.unshift(t);n++;
+    return{...(x&&typeof x==='object'?x:{p:+x}),tid:id};
+  });
+  if(!n)return;
+  djSave();saveTrades();renderAcctOpts();updateFileChips();refreshAll();djRender('djProg',djProgHTML);
+  toast(`${n} trade${n>1?'s':''} added to the trade log${ref?'':'. Set the real entry and exit with ✎ Edit trade'}`,'success');
 }
 function djSimSet(fn,label){const before=djState(selectedDay),d=djGet(selectedDay,true);d.sim=fn(d.sim||[]);if(!d.sim.length)delete d.sim;djSave();
   djAdjNote(before,djState(selectedDay),label);djRender('djPos',djPosHTML);djRender('djProg',djProgHTML);djRender('djOverview',djOverviewHTML);}
