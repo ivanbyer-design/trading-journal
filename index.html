@@ -948,6 +948,7 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 /* trading-calculator look */
 .dj-calc{background:linear-gradient(180deg,var(--surface),var(--surface2));}
 .dj-col{display:flex;flex-direction:column;gap:16px;min-width:0;}
+#djFcast:empty,#djGoal:empty{display:none;}
 .tilt{position:relative;max-width:300px;margin:0 auto 4px;text-align:center;font-family:var(--font-d);}
 .tilt svg{width:100%;display:block;overflow:visible;}
 .tilt .tz{fill:none;stroke-width:14;opacity:.22;}.tilt .tz.r{stroke:var(--red);}.tilt .tz.g{stroke:var(--green);}
@@ -3002,7 +3003,9 @@ function noteViewHTML(key){
     <div class="dj-grid">
       <div class="pm-card dj-calc" id="djPos">${djPosHTML(key)}</div>
       <div class="dj-col"><div class="pm-card" id="djRules">${djRulesHTML(key)}</div>
-        <div class="pm-card dj-prog" id="djProg">${djProgHTML(key)}</div></div>
+        <div id="djFcast">${djFcastHTML(key)}</div>
+        <div class="pm-card dj-prog" id="djProg">${djProgHTML(key)}</div>
+        <div id="djGoal">${djGoalCardHTML(key)}</div></div>
     </div>
     ${pmReviewHTML(key)}
   </div>`;
@@ -3198,7 +3201,7 @@ function rulesMove(id,dd){const a=rulesGet(),i=a.findIndex(x=>x.id===id),j=i+dd;
 function djPickStrat(id){const d=djGet(selectedDay,true);if(id)d.jStrat=id;else delete d.jStrat;delete d.jChecks;djSave();djRender('djStrat',djStratHTML);}
 function djCheck(iid){const d=djGet(selectedDay,true),set=new Set(d.jChecks||[]);set.has(iid)?set.delete(iid):set.add(iid);d.jChecks=[...set];djSave();djRender('djStrat',djStratHTML);}
 function djReset(){const d=djGet(selectedDay,true);delete d.jChecks;djSave();djRender('djStrat',djStratHTML);toast('Checklist reset for the next trade','success');}
-function djRender(id,fn){const el=document.getElementById(id);if(el&&selectedDay)el.innerHTML=fn(selectedDay);}
+function djRender(id,fn){const el=document.getElementById(id);if(el&&selectedDay)el.innerHTML=fn(selectedDay);if(id==='djPos'||id==='djProg')djSideOut();}
 // Position size calculator: entry + stop price → contracts from the plan's risk per trade
 // Position size calculator: driven by the day's risk plan (risk per trade + stop size). Adjust the stop with chips / ± — no typing prices.
 let djPos={stop:'',risk:'',sym:'',dir:'LONG',entry:'',ext:'',buf:''};
@@ -3347,7 +3350,7 @@ function djSimHTML(key){
   const st=djState(key),sim=noteCharts[key]?.sim||[],lv=st.lv;
   const ct=st.ct,risk=ct*st.stop*st.pv;
   const win=risk*2,pts=st.stop; // Win = +2R, Loss = −1R on the current size; anything else gets typed
-  return`${djGoalHTML(st.r,lv)}<div class="pc-sim"><div class="pc-sim-h"><span>Trade #${lv.taken+1} result</span></div>
+  return`<div class="pc-sim"><div class="pc-sim-h"><span>Trade #${lv.taken+1} result</span></div>
     <div class="pc-sim-btns"><button class="w" onclick="djSimAdd(${+win.toFixed(2)})" ${win?'':'disabled'}>✓ Win 2R<small>+${fmoney(win)}${win?` · +${+(pts*2).toFixed(2)} pts`:''}</small></button>
       <button class="b" onclick="djSimAdd(0)">– BE<small>$0.00</small></button>
       <button class="l" onclick="djSimAdd(${-risk.toFixed(2)})" ${risk?'':'disabled'}>✕ Loss 1R<small>−${fmoney(risk)}${risk?` · −${+pts.toFixed(2)} pts`:''}</small></button></div>
@@ -3475,8 +3478,12 @@ function djPosOutHTML(key){
     +`<div class="pc-rows">${row('Stop',`${+stop.toFixed(2)} pts · ${Math.round(stop/tick)} ticks`)}</div>
     <div class="pc-tps">${[1,2,3].map(x=>{const g=ct*each*x,ap=bal>0?g/bal*100:0;
       return`<div><span>${x}R · ${+(stop*x).toFixed(2)} pts</span><b>${ct?'+'+fmoney(g):'—'}</b>${ct?`<em title="Gain as % of the account balance">+${+ap.toFixed(2)}% acct</em>`:''}</div>`;}).join('')}</div>
-    ${djPtsScaleHTML(st)}`;
+`;
 }
+// Right column cards: Day forecast (above the Tilt Meter) and Day progress (below it)
+function djFcastHTML(key){const h=djPtsScaleHTML(djState(key));return h?`<div class="pm-card">${h}</div>`:'';}
+function djGoalCardHTML(key){const st=djState(key),h=djGoalHTML(st.r,st.lv);return h?`<div class="pm-card">${h}</div>`:'';}
+function djSideOut(){if(!selectedDay)return;const f=document.getElementById('djFcast'),g=document.getElementById('djGoal');if(f)f.innerHTML=djFcastHTML(selectedDay);if(g)g.innerHTML=djGoalCardHTML(selectedDay);}
 // Contract cost vs allowed risk, front and centre: green when the size fits, red when even 1 contract is over
 function djRiskCheckHTML(st,each,real){
   const{sym,risk,ct}=st,m=fmoney,use=ct?real:each,over=use>risk+.005,pct=Math.min(100,risk?use/risk*100:0);
@@ -3516,7 +3523,7 @@ function djPosOut(){
   el.innerHTML=djPosOutHTML(selectedDay);
   const st=djState(selectedDay),o=document.getElementById('djStructOut');if(o)o.innerHTML=djStructOutHTML(st);
   const sl=document.getElementById('djStopSrc');if(sl)sl.textContent=djStopSrcTxt(st);
-  djSimOut();
+  djSimOut();djSideOut();
 }
 
 // "Did I follow my plan?" lives in the daily journal; still stored on the day's premarket plan
