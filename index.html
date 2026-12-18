@@ -948,7 +948,8 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 /* trading-calculator look */
 .dj-calc{background:linear-gradient(180deg,var(--surface),var(--surface2));}
 .dj-col{display:flex;flex-direction:column;gap:16px;min-width:0;}
-#djFcast:empty,#djGoal:empty{display:none;}
+#djFcast:empty{display:none;}
+.tl-goal{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);}
 .tilt{position:relative;max-width:300px;margin:0 auto 4px;text-align:center;font-family:var(--font-d);}
 .tilt svg{width:100%;display:block;overflow:visible;}
 .tilt .tz{fill:none;stroke-width:14;opacity:.22;}.tilt .tz.r{stroke:var(--red);}.tilt .tz.g{stroke:var(--green);}
@@ -1183,7 +1184,7 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .pc-tps u{display:block;height:3px;border-radius:2px;background:rgba(45,184,125,.18);margin-top:3px;overflow:hidden;text-decoration:none;}
 .pc-tps u i{display:block;height:100%;background:var(--green);}
 .ps{margin-top:8px;padding:10px 12px 8px;border-radius:9px;background:var(--surface2);border:1px solid var(--border);font-family:var(--font-d);}
-.ps-top{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;}
+.ps-top{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:space-between;align-items:baseline;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;}
 .ps-top small{font-size:10.5px;font-weight:600;text-transform:none;letter-spacing:0;}
 .ps-nums{display:flex;gap:14px;margin:6px 0 2px;}
 .ps-nums div{display:flex;flex-direction:column;}
@@ -3020,7 +3021,7 @@ function noteViewHTML(key){
       <div class="dj-col"><div class="pm-card" id="djRules">${djRulesHTML(key)}</div>
         <div id="djFcast">${djFcastHTML(key)}</div>
         <div class="pm-card dj-prog" id="djProg">${djProgHTML(key)}</div>
-        <div id="djGoal">${djGoalCardHTML(key)}</div></div>
+</div>
     </div>
     ${pmReviewHTML(key)}
   </div>`;
@@ -3414,7 +3415,8 @@ function djProgHTML(key){
         <div class="tl-bar"><i style="left:${a}%;width:${Math.max(wd,o.v?0:1.5)}%"></i><u style="left:${z}%"></u></div>
         <div class="tl-sub">${isFinite(o.pts)?fx(o.pts)+' pts · ':''}${o.v>=0?'+':'−'}${fmoney(Math.abs(o.v))}${o.ct?` · ${o.ct} ${o.sym||''}`:''}</div></div>`;}).join('')
       :'<div class="pm-meter-note">No trades logged yet — log each result with Win / BE / Loss in the Risk Plan.</div>'}
-    ${rows.length?djLogBtnHTML(sim):''}</div>`;
+    ${rows.length?djLogBtnHTML(sim):''}</div>
+    ${djGoalHTML(st.r,st.lv)?`<div class="tl-goal">${djGoalHTML(st.r,st.lv)}</div>`:''}`;
 }
 // Send the meter's results to the day's trade log as real trades (same fields as a CSV import), once each
 function djLogBtnHTML(sim){
@@ -3498,8 +3500,7 @@ function djPosOutHTML(key){
 }
 // Right column cards: Day forecast (above the Tilt Meter) and Day progress (below it)
 function djFcastHTML(key){const h=djPtsScaleHTML(djState(key));return h?`<div class="pm-card">${h}</div>`:'';}
-function djGoalCardHTML(key){const st=djState(key),h=djGoalHTML(st.r,st.lv);return h?`<div class="pm-card">${h}</div>`:'';}
-function djSideOut(){if(!selectedDay)return;const f=document.getElementById('djFcast'),g=document.getElementById('djGoal');if(f)f.innerHTML=djFcastHTML(selectedDay);if(g)g.innerHTML=djGoalCardHTML(selectedDay);}
+function djSideOut(){if(!selectedDay)return;const f=document.getElementById('djFcast');if(f)f.innerHTML=djFcastHTML(selectedDay);}
 // Contract cost vs allowed risk, front and centre: green when the size fits, red when even 1 contract is over
 function djRiskCheckHTML(st,each,real){
   const{sym,risk,ct}=st,m=fmoney,use=ct?real:each,over=use>risk+.005,pct=Math.min(100,risk?use/risk*100:0);
@@ -3526,9 +3527,10 @@ function djPtsScaleHTML(st){
       <div class="ln"></div>${seg(loss,now,'fl')}${seg(now,now+3*oneR,'fw')}${now?seg(0,now,now>0?'bk g':'bk r'):''}
       <div class="z" style="left:${at(0)}%"></div>
       <div class="mk n" style="left:${at(now)}%">Now ${sg(now)}</div>
-      <div class="mk t" style="left:${at(T)}%">🎯 ${m(T)}</div>
+      <div class="mk t" style="left:${at(T)}%" title="Target ${m(T)}">${Math.abs(at(T)-at(now))<28?'🎯':'🎯 '+m(T)}</div>
       <div class="rk l" style="left:${at(loss)}%">−1R<br>${sg(loss)}</div>
-      ${(oneR/(hi-lo+2*pad)>=.11?[1,2,3]:[2]).map(x=>{const v=now+x*oneR;return`<div class="rk w${v>=T-.005?' hit':''}" style="left:${at(v)}%">+${x}R${v>=T-.005?' 🎯':''}<br>${sg(v)}</div>`;}).join('')}
+      ${(()=>{const gap=at(now+2*oneR)-at(now+oneR),xs=gap>=10?[1,2,3]:[2],full=gap>=24||xs.length===1;
+        return xs.map(x=>{const v=now+x*oneR;return`<div class="rk w${v>=T-.005?' hit':''}" style="left:${at(v)}%" title="+${x}R lands at ${sg(v)}">+${x}R${full?`<br>${sg(v)}`:''}</div>`;}).join('');})()}
     </div></div>`;
 }
 function djRiskPh(){const st=djState(selectedDay),el=document.getElementById('djRiskVal');if(el)el.textContent=st.risk?fmoney(st.risk):'—';}
