@@ -1119,6 +1119,17 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .tl-log{width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px dashed var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:13px;cursor:pointer;}
 .tl-log:hover{background:var(--accent);color:#fff;border-style:solid;}
 .tl-logged{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--green-dim);color:var(--green);font-size:12.5px;font-weight:700;}.tl-logged a{color:var(--green);}
+.pc-rq{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:6px;}
+.pc-rq.two{grid-template-columns:1fr 1fr;}
+.pc-rq button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;border-radius:10px;border:1px solid var(--border2);background:var(--surface2);cursor:pointer;min-width:0;font-family:var(--font-d);}
+.pc-rq button b{font-size:16px;font-weight:900;}
+.pc-rq button small{font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.pc-rq .w{border-color:color-mix(in srgb,var(--green) 45%,var(--border2));}.pc-rq .w b{color:var(--green);}
+.pc-rq .w:hover{background:var(--green-dim);border-color:var(--green);}
+.pc-rq .b b{color:var(--accent);}.pc-rq .b:hover{background:var(--accent-soft);border-color:var(--accent);}
+.pc-rq .l{border-color:color-mix(in srgb,var(--red) 45%,var(--border2));}.pc-rq .l b{color:var(--red);}
+.pc-rq .l:hover{background:var(--red-dim);border-color:var(--red);}
+.pc-rq button:disabled{opacity:.45;cursor:default;}
 .pc-riskline{margin-bottom:10px;padding:6px 12px;border:2px solid var(--red);border-radius:10px;background:color-mix(in srgb,var(--red) 6%,transparent);display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:var(--font-d);}
 .pc-riskline>span{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text3);}
 .pc-riskline .pc-in input{font-size:14px;padding:7px 0;}
@@ -1465,29 +1476,29 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .nw-empty{font-family:var(--font-d);font-size:12px;color:var(--text3);padding:4px 0 2px;line-height:1.5;}
 .nw-empty a{color:var(--accent);}
 .pm-news .nw-list .nw-copy{display:none;}
-.tl-clear{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--green);background:var(--green-dim);margin-bottom:10px;}
-.tl-clear>span{font-size:22px;}.tl-clear b{display:block;font-size:14px;color:var(--green);}.tl-clear small{font-size:12px;color:var(--text2);}
-.tl-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px;}
-.tl-c{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:14px;font-size:12px;font-weight:800;--k:#b89a06;background:color-mix(in srgb,var(--k) 14%,transparent);color:var(--k);}
-.tl-c i{width:8px;height:8px;border-radius:50%;background:var(--k);}
-.tl-c.h{--k:#f0575a;}.tl-c.m{--k:#ec8a1e;}.tl-c.zero{opacity:.45;}
-.tl-top{margin-left:auto;font-size:12px;color:var(--text3);}.tl-top b{color:var(--text);}
-.tl{position:relative;margin-bottom:10px;}
-.tl-row{display:grid;grid-template-columns:62px 18px 1fr;gap:8px;align-items:stretch;--k:#b89a06;}
-.tl-row.h{--k:#f0575a;}.tl-row.m{--k:#ec8a1e;}.tl-row.hol{--k:var(--text3);}
-.tl-time{font-family:var(--font-d);font-size:12.5px;font-weight:800;color:var(--text);text-align:right;padding-top:10px;white-space:nowrap;}
-.tl-dot{position:relative;display:flex;justify-content:center;}
-.tl-dot::before{content:'';position:absolute;top:0;bottom:0;width:2px;background:var(--border);}
-.tl-row:first-child .tl-dot::before{top:14px;}.tl-row:last-child .tl-dot::before{bottom:calc(100% - 14px);}
-.tl-dot i{position:relative;margin-top:9px;width:14px;height:14px;border-radius:50%;background:var(--k);box-shadow:0 0 0 3px var(--surface),0 0 0 5px color-mix(in srgb,var(--k) 35%,transparent);}
-.tl-card{margin-bottom:8px;padding:8px 10px;border-radius:10px;border:1px solid color-mix(in srgb,var(--k) 40%,var(--border));background:color-mix(in srgb,var(--k) 7%,transparent);}
-.tl-row.h .tl-card{background:color-mix(in srgb,var(--k) 12%,transparent);border-color:var(--k);}
-.tl-name{font-size:13px;font-weight:700;color:var(--text);}
-.tl-name em{font-style:normal;font-size:10px;font-weight:800;padding:1px 5px;border-radius:4px;background:var(--border);color:var(--text2);margin-right:6px;vertical-align:1px;}
-.tl-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;margin-top:4px;font-size:11px;color:var(--text3);}
-.tl-meta b{color:var(--text2);}
-.tl-act{margin-left:auto;font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px;}
-.tl-act.h{background:var(--red-dim);color:var(--red);}.tl-act.m{background:color-mix(in srgb,#ec8a1e 16%,transparent);color:#ec8a1e;}.tl-act.hol{background:var(--border);color:var(--text2);}
+.nt-clear{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--green);background:var(--green-dim);margin-bottom:10px;}
+.nt-clear>span{font-size:22px;}.nt-clear b{display:block;font-size:14px;color:var(--green);}.nt-clear small{font-size:12px;color:var(--text2);}
+.nt-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px;}
+.nt-c{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:14px;font-size:12px;font-weight:800;--k:#b89a06;background:color-mix(in srgb,var(--k) 14%,transparent);color:var(--k);}
+.nt-c i{width:8px;height:8px;border-radius:50%;background:var(--k);}
+.nt-c.h{--k:#f0575a;}.nt-c.m{--k:#ec8a1e;}.nt-c.zero{opacity:.45;}
+.nt-top{margin-left:auto;font-size:12px;color:var(--text3);}.nt-top b{color:var(--text);}
+.nt{position:relative;margin-bottom:10px;}
+.nt-row{display:grid;grid-template-columns:62px 18px 1fr;gap:8px;align-items:stretch;--k:#b89a06;}
+.nt-row.h{--k:#f0575a;}.nt-row.m{--k:#ec8a1e;}.nt-row.hol{--k:var(--text3);}
+.nt-time{font-family:var(--font-d);font-size:12.5px;font-weight:800;color:var(--text);text-align:right;padding-top:10px;white-space:nowrap;}
+.nt-dot{position:relative;display:flex;justify-content:center;}
+.nt-dot::before{content:'';position:absolute;top:0;bottom:0;width:2px;background:var(--border);}
+.nt-row:first-child .nt-dot::before{top:14px;}.nt-row:last-child .nt-dot::before{bottom:calc(100% - 14px);}
+.nt-dot i{position:relative;margin-top:9px;width:14px;height:14px;border-radius:50%;background:var(--k);box-shadow:0 0 0 3px var(--surface),0 0 0 5px color-mix(in srgb,var(--k) 35%,transparent);}
+.nt-card{margin-bottom:8px;padding:8px 10px;border-radius:10px;border:1px solid color-mix(in srgb,var(--k) 40%,var(--border));background:color-mix(in srgb,var(--k) 7%,transparent);}
+.nt-row.h .nt-card{background:color-mix(in srgb,var(--k) 12%,transparent);border-color:var(--k);}
+.nt-name{font-size:13px;font-weight:700;color:var(--text);}
+.nt-name em{font-style:normal;font-size:10px;font-weight:800;padding:1px 5px;border-radius:4px;background:var(--border);color:var(--text2);margin-right:6px;vertical-align:1px;}
+.nt-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;margin-top:4px;font-size:11px;color:var(--text3);}
+.nt-meta b{color:var(--text2);}
+.nt-act{margin-left:auto;font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px;}
+.nt-act.h{background:var(--red-dim);color:var(--red);}.nt-act.m{background:color-mix(in srgb,#ec8a1e 16%,transparent);color:#ec8a1e;}.nt-act.hol{background:var(--border);color:var(--text2);}
 .nw-copy{background:none;border:none;color:var(--accent);font-family:var(--font-d);font-size:12px;font-weight:600;cursor:pointer;padding:6px 0 0;}
 .wk-days .nw-row{font-size:12px;padding:4px 0;gap:6px;} .wk-days .nw-t{width:auto;font-size:11px;}
 .wk-chip.auto:not(.on){border-style:dashed;}
@@ -3349,11 +3360,11 @@ function djGoalHTML(r,lv){
 function djSimHTML(key){
   const st=djState(key),sim=noteCharts[key]?.sim||[],lv=st.lv;
   const ct=st.ct,risk=ct*st.stop*st.pv;
-  const win=risk*2,pts=st.stop; // Win = +2R, Loss = −1R on the current size; anything else gets typed
+  const pts=st.stop; // Quick log: +1R…+5R, BE or −1R on the current size; anything else gets typed
   return`<div class="pc-sim"><div class="pc-sim-h"><span>Trade #${lv.taken+1} result</span></div>
-    <div class="pc-sim-btns"><button class="w" onclick="djSimAdd(${+win.toFixed(2)})" ${win?'':'disabled'}>✓ Win 2R<small>+${fmoney(win)}${win?` · +${+(pts*2).toFixed(2)} pts`:''}</small></button>
-      <button class="b" onclick="djSimAdd(0)">– BE<small>$0.00</small></button>
-      <button class="l" onclick="djSimAdd(${-risk.toFixed(2)})" ${risk?'':'disabled'}>✕ Loss 1R<small>−${fmoney(risk)}${risk?` · −${+pts.toFixed(2)} pts`:''}</small></button></div>
+    <div class="pc-rq">${[1,2,3,4,5].map(x=>{const v=risk*x;return`<button class="w" onclick="djSimAdd(${+v.toFixed(2)})" ${risk?'':'disabled'} title="Log a ${x}R win${x===5?' (5R or more: type the exact $ below)':''}"><b>+${x}R${x===5?'+':''}</b><small>${risk?`+${fmoney(v,0)} · +${+(pts*x).toFixed(2)} pts`:'—'}</small></button>`;}).join('')}</div>
+    <div class="pc-rq two"><button class="b" onclick="djSimAdd(0)"><b>BE</b><small>$0.00</small></button>
+      <button class="l" onclick="djSimAdd(${-risk.toFixed(2)})" ${risk?'':'disabled'}><b>−1R</b><small>${risk?`−${fmoney(risk,0)} · −${+pts.toFixed(2)} pts`:'—'}</small></button></div>
     <div class="pc-sim-custom"><div class="pc-in"><em>$</em><input type="number" inputmode="decimal" step="any" placeholder="Exact result, e.g. 412.50 or -175" onkeydown="if(event.key==='Enter'&&this.value)djSimAdd(+this.value)"></div><button class="btn" onclick="const i=this.previousElementSibling.querySelector('input');if(i.value)djSimAdd(+i.value)">Add</button></div>
   </div>`;
 }
@@ -4657,16 +4668,16 @@ function newsTimelineHTML(day){
   const cfg=newsCfg(),wk=newsCache[newsWeekOf(day)];
   if(!cfg.on||!wk||wk.err||!wk.events)return newsListHTML(day);
   const ev=newsFor(day),cnt=k=>ev.filter(e=>e.imp===k).length;
-  if(!ev.length)return`<div class="tl-clear"><span>✅</span><div><b>Clean session</b><small>No ${cfg.imp.map(i=>NEWS_IMP[i][0].toLowerCase()).join('/')} folder news today.</small></div></div>`;
+  if(!ev.length)return`<div class="nt-clear"><span>✅</span><div><b>Clean session</b><small>No ${cfg.imp.map(i=>NEWS_IMP[i][0].toLowerCase()).join('/')} folder news today.</small></div></div>`;
   const allDay=e=>newsTime(e)==='All day';
-  const act=e=>e.imp==='High'&&!allDay(e)?`<span class="tl-act h">⛔ Flat ${newsShift(e,-5)}–${newsShift(e,5)}</span>`:e.imp==='Medium'?'<span class="tl-act m">⚠ Size down</span>':e.imp==='Holiday'?'<span class="tl-act hol">🏖 Thin market</span>':'';
+  const act=e=>e.imp==='High'&&!allDay(e)?`<span class="nt-act h">⛔ Flat ${newsShift(e,-5)}–${newsShift(e,5)}</span>`:e.imp==='Medium'?'<span class="nt-act m">⚠ Size down</span>':e.imp==='Holiday'?'<span class="nt-act hol">🏖 Thin market</span>':'';
   const top=ev.find(e=>e.imp==='High')||ev.find(e=>e.imp==='Medium');
-  return`<div class="tl-sum">${['High','Medium','Low'].filter(k=>cfg.imp.includes(k)||cnt(k)).map(k=>`<span class="tl-c ${NEWS_IMP[k][1]}${cnt(k)?'':' zero'}"><i></i>${cnt(k)} ${k}</span>`).join('')}
-      ${top?`<span class="tl-top">Biggest: <b>${newsTime(top)} ${esc(newsShort(top.t))}</b></span>`:''}</div>
-    <div class="tl">${ev.map(e=>{const k=NEWS_IMP[e.imp]?.[1]||'l';return`<div class="tl-row ${k}">
-      <div class="tl-time">${newsTime(e)}</div><div class="tl-dot"><i></i></div>
-      <div class="tl-card"><div class="tl-name">${cfg.cur.length>1||cfg.cur.includes('All')?`<em>${esc(e.cur)}</em>`:''}${esc(e.t)}</div>
-        <div class="tl-meta">${e.fc?`<span>Forecast <b>${esc(e.fc)}</b></span>`:''}${e.prev?`<span>Previous <b>${esc(e.prev)}</b></span>`:''}${act(e)}</div></div></div>`;}).join('')}</div>`;
+  return`<div class="nt-sum">${['High','Medium','Low'].filter(k=>cfg.imp.includes(k)||cnt(k)).map(k=>`<span class="nt-c ${NEWS_IMP[k][1]}${cnt(k)?'':' zero'}"><i></i>${cnt(k)} ${k}</span>`).join('')}
+      ${top?`<span class="nt-top">Biggest: <b>${newsTime(top)} ${esc(newsShort(top.t))}</b></span>`:''}</div>
+    <div class="nt">${ev.map(e=>{const k=NEWS_IMP[e.imp]?.[1]||'l';return`<div class="nt-row ${k}">
+      <div class="nt-time">${newsTime(e)}</div><div class="nt-dot"><i></i></div>
+      <div class="nt-card"><div class="nt-name">${cfg.cur.length>1||cfg.cur.includes('All')?`<em>${esc(e.cur)}</em>`:''}${esc(e.t)}</div>
+        <div class="nt-meta">${e.fc?`<span>Forecast <b>${esc(e.fc)}</b></span>`:''}${e.prev?`<span>Previous <b>${esc(e.prev)}</b></span>`:''}${act(e)}</div></div></div>`;}).join('')}</div>`;
 }
 function newsFill(){
   document.querySelectorAll('.nw-list[data-day]').forEach(el=>{newsLoad(newsWeekOf(el.dataset.day));el.innerHTML=el.dataset.style==='tl'?newsTimelineHTML(el.dataset.day):newsListHTML(el.dataset.day);});
