@@ -245,6 +245,9 @@ tr:hover td{background:rgba(108,93,211,.04);}
 .st-ck-row{display:flex;align-items:center;gap:6px;}
 .st-ck-n{width:20px;text-align:right;font-size:12px;color:var(--text3);flex-shrink:0;}
 .st-ck-row input{flex:1;min-width:0;background:var(--surface2);font-family:var(--font-d);font-size:13px;}
+.st-ck-row .st-ck-ta{flex:1;min-width:0;min-height:0;resize:none;overflow:hidden;field-sizing:content;line-height:1.4;padding:7px 10px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface2);font-family:var(--font-d);font-size:13px;}
+.st-ck-mv{display:flex;flex-direction:column;gap:2px;flex-shrink:0;}.st-ck-mv button{height:18px!important;font-size:8px!important;}
+.st-ck-row:has(.st-ck-ta){align-items:flex-start;}
 .st-ck-row button{width:28px;height:28px;border-radius:7px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);cursor:pointer;font-size:10px;flex-shrink:0;}
 .st-ck-row button:hover:not(:disabled){border-color:var(--accent);color:var(--accent);}
 .st-ck-row button:disabled{opacity:.3;cursor:default;}
@@ -3176,8 +3179,8 @@ function djRulesHTML(key){
       <button class="dj-reset" onclick="djRulesEdit=!djRulesEdit;djRender('djRules',djRulesHTML)">${djRulesEdit?'✓ Done':'✎ Edit'}</button></span></div>
     <div class="pm-hint" style="margin:0 0 10px">Run through every rule before each trade${(d.rRuns||[]).length?` · <b style="color:var(--text)">${d.rRuns.length} trade${d.rRuns.length>1?'s':''} checked today</b>`:''}</div>`;
   if(djRulesEdit)return head+`<div class="st-ck-list">${rules.map((x,i)=>`<div class="st-ck-row"><span class="st-ck-n">${i+1}</span>
-      <input value="${esc(x.text||'')}" placeholder="e.g. Only trade at a marked level" oninput="rulesEdit('${x.id}',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();rulesAdd()}">
-      <button title="Move up" onclick="rulesMove('${x.id}',-1)"${i?'':' disabled'}>▲</button><button title="Move down" onclick="rulesMove('${x.id}',1)"${i<rules.length-1?'':' disabled'}>▼</button><button title="Remove" onclick="rulesDel('${x.id}')">✕</button></div>`).join('')}</div>
+      <textarea class="st-ck-ta" rows="1" placeholder="e.g. Only trade at a marked level" oninput="rulesEdit('${x.id}',this.value.replace(/\n/g,' '))" onkeydown="if(event.key==='Enter'){event.preventDefault();rulesAdd()}">${esc(x.text||'')}</textarea>
+      <span class="st-ck-mv"><button title="Move up" onclick="rulesMove('${x.id}',-1)"${i?'':' disabled'}>▲</button><button title="Move down" onclick="rulesMove('${x.id}',1)"${i<rules.length-1?'':' disabled'}>▼</button></span><button title="Remove" onclick="rulesDel('${x.id}')">✕</button></div>`).join('')}</div>
     <button class="btn" style="margin-top:8px" onclick="rulesAdd()">+ Add rule</button>`;
   const items=rules.filter(x=>(x.text||'').trim());
   if(!items.length)return head+'<div class="pm-meter-note">No rules yet. Tap ✎ Edit to write your trading rules.</div>';
@@ -3209,7 +3212,7 @@ function djRulesNext(){
 function djRunDel(i){const d=djGet(selectedDay,true);d.rRuns=(d.rRuns||[]).filter((_,j)=>j!==i);if(!d.rRuns.length)delete d.rRuns;djSave();djRender('djRules',djRulesHTML);}
 function djRuleCheck(id){const d=djGet(selectedDay,true),set=new Set(d.rChecks||[]);set.has(id)?set.delete(id):set.add(id);d.rChecks=[...set];djSave();djRender('djRules',djRulesHTML);}
 function djRulesReset(){const d=djGet(selectedDay,true);delete d.rChecks;djSave();djRender('djRules',djRulesHTML);}
-function rulesRender(focusLast){djRender('djRules',djRulesHTML);if(focusLast){const ins=document.querySelectorAll('#djRules .st-ck-row input');ins[ins.length-1]?.focus();}}
+function rulesRender(focusLast){djRender('djRules',djRulesHTML);if(focusLast){const ins=document.querySelectorAll('#djRules .st-ck-row textarea');ins[ins.length-1]?.focus();}}
 function rulesAdd(){rulesGet().push({id:stUid(),text:''});rulesSave();rulesRender(true);}
 function rulesEdit(id,v){const x=rulesGet().find(x=>x.id===id);if(x){x.text=v;rulesSave();}}
 function rulesDel(id){settings.tradingRules=rulesGet().filter(x=>x.id!==id);rulesSave();rulesRender();}
