@@ -1118,6 +1118,7 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .pc-pseg button.on{background:var(--green);color:#fff;}
 .tl-log{width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px dashed var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:13px;cursor:pointer;}
 .tl-log:hover{background:var(--accent);color:#fff;border-style:solid;}
+.tl-logged.warn{background:var(--yellow-dim);color:var(--yellow);}.tl-logged.warn a{color:var(--yellow);text-decoration:underline;}
 .tl-logged{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--green-dim);color:var(--green);font-size:12.5px;font-weight:700;}.tl-logged a{color:var(--green);}
 .pc-rq{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:6px;}
 .pc-rq.two{grid-template-columns:1fr 1fr;}
@@ -2078,8 +2079,10 @@ function rangeBounds(){
     default:return[null,null];
   }
 }
-function filteredTrades(){
-  const[from,to]=rangeBounds();
+// noRange: keep account / symbol / side / result filters but ignore the date range
+// (the calendar and day pop-up pick their own month or day)
+function filteredTrades(noRange){
+  const[from,to]=noRange?[null,null]:rangeBounds();
   return trades.filter(t=>{
     if(selectedAccounts.size&&!selectedAccounts.has(t.account||'Default'))return false;
     const d=new Date(t.date);
@@ -2630,7 +2633,7 @@ function renderDashboard(){
   drawCumulative(ft);
   drawDaily(ft);
   renderRecentTrades(ft);
-  renderCalendar(ft);
+  renderCalendar();
 }
 
 /* ── Multi-account comparison bar ── */
@@ -2815,8 +2818,8 @@ function tradeRowHTML(t){
 /* ══════════════════════════════════════════════
    CALENDAR
 ══════════════════════════════════════════════ */
-function renderCalendar(ft){
-  if(!ft)ft=filteredTrades();
+function renderCalendar(){
+  const ft=filteredTrades(true);
   const dayMap=tradesByDay(ft);
   document.getElementById('calTitle').textContent=`${MONTHS[calMonth]} ${calYear}`;
   const firstDay=new Date(calYear,calMonth,1).getDay();
@@ -2890,7 +2893,7 @@ function openDayPanel(key,view){
   flushDaySave();mkSel.pm=0;mkSel.note=0;selectedWeek=null;
   selectedDay=key;
   renderCalendar();
-  const dayTrades=tradesByDay(filteredTrades())[key]||[];
+  const dayTrades=tradesByDay(filteredTrades(true))[key]||[];
   const todayKey=dayKey(new Date().toISOString());
   dayView=view||(!dayTrades.length&&key>=todayKey?'plan':'trades');
   document.getElementById('dayPanel').classList.add('open');
@@ -2917,7 +2920,7 @@ function renderDayModal(){
   document.getElementById('dayPanel').classList.toggle('wk-mode',!!selectedWeek);
   if(selectedWeek){renderWeekModal();return;}
   const key=selectedDay;if(!key)return;
-  const dayTrades=(tradesByDay(filteredTrades())[key]||[]).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const dayTrades=(tradesByDay(filteredTrades(true))[key]||[]).sort((a,b)=>new Date(a.date)-new Date(b.date));
   const st=calcStats(dayTrades);
   document.getElementById('dmDate').textContent=new Date(key+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
   const net=document.getElementById('dmNet');
@@ -3416,11 +3419,13 @@ function djProgHTML(key){
 function djLogBtnHTML(sim){
   const left=sim.filter(x=>!(x&&x.tid&&trades.some(t=>t.id===x.tid))).length;
   return left?`<button class="tl-log" onclick="djLogTrades()">＋ Add ${left} trade${left>1?'s':''} to the day's trade log</button><div class="pm-meter-note" style="margin-top:4px">Results above are what-if until you add them</div>`
-    :`<div class="tl-logged">✓ All in the trade log · <a href="#" onclick="event.preventDefault();setDayView('trades')">See them in the day summary →</a></div>`;
+    :(()=>{const ids=new Set(sim.map(x=>x&&x.tid)),vis=filteredTrades(true).filter(t=>ids.has(t.id)).length;
+      return vis<ids.size-(ids.has(undefined)?1:0)?`<div class="tl-logged warn">✓ Added, but your Filters (account / symbol / side / result) hide ${ids.size-(ids.has(undefined)?1:0)-vis} of them. <a href="#" onclick="event.preventDefault();gFilter.sym='';gFilter.side='';gFilter.res='';selectedAccounts.clear();saveGFilter();renderFilterUI();refreshAll();djRender('djProg',djProgHTML)">Clear filters</a></div>`
+      :`<div class="tl-logged">✓ All in the trade log · <a href="#" onclick="event.preventDefault();setDayView('trades')">See them in the day summary →</a></div>`;})();
 }
 function djLogTrades(){
   const key=selectedDay,d=djGet(key,true),st=djState(key),rows=djLogRows(key,st,d.sim||[]),p=premarket[key]||{};
-  const dir=djPos.dir||'LONG',sgn=dir==='LONG'?1:-1,ref=+djPos.entry||+p.yClose||0,acct=allAccounts()[0]||'Default';
+  const dir=djPos.dir||'LONG',sgn=dir==='LONG'?1:-1,ref=+djPos.entry||+p.yClose||0,acct=(selectedAccounts.size===1?[...selectedAccounts][0]:allAccounts()[0])||'Default';
   const now=new Date(),isToday=dayKey(now.toISOString())===key,base=isToday?now.getTime():new Date(`${key}T09:30`).getTime();
   let n=0;
   d.sim=(d.sim||[]).map((x,i)=>{
@@ -4246,7 +4251,7 @@ function weekViewHTML(key){
   const trend=[['bull','Bullish','bull'],['range','Range','neu'],['bear','Bearish','bear']];
   const auto=weekAuto(key);
   // last week's numbers + lesson, for context
-  const dm=tradesByDay(filteredTrades());let lp=0,ld=0,lw=0,lt=0;
+  const dm=tradesByDay(filteredTrades(true));let lp=0,ld=0,lw=0,lt=0;
   for(let i=-6;i<=0;i++){const dt=dm[ymd(addDays(key,i))]||[];if(dt.length){ld++;lt+=dt.length;lw+=dt.filter(t=>t.pnl>0).length;lp+=dt.reduce((s,t)=>s+t.pnl,0);}}
   const prevKey=ymd(addDays(key,-7)),prev=weekly[prevKey]||{};
   const pc=lp>0?'var(--green)':lp<0?'var(--red)':'var(--text)';
