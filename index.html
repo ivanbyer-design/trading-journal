@@ -629,10 +629,10 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .tick-pill{display:inline-block;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:4px 10px;font-size:13px;color:var(--text2);}
 .replay-btn{width:22px;height:22px;border-radius:50%;border:none;background:var(--accent);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;}
 .replay-btn:hover{background:var(--accent2);}
-.ds{margin:0 0 24px;display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.ds{margin:0 0 24px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch;}
 .ds-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-family:var(--font-d);font-size:13px;font-weight:800;color:var(--text);}
 .ds-h a{font-size:12px;font-weight:600;color:var(--accent);text-decoration:none;}
-.dsp{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.dsp{}
 .dsp .ds-l{display:flex;justify-content:space-between;}.dsp .ds-l a{text-transform:none;letter-spacing:0;font-size:11.5px;color:var(--accent);text-decoration:none;}
 .dsp-pb{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1px solid var(--cc);background:color-mix(in srgb,var(--cc) 10%,transparent);margin-top:6px;--cc:var(--accent);}
 .dsp-pb.long{--cc:var(--green);}.dsp-pb.short{--cc:var(--red);}
@@ -2994,16 +2994,17 @@ function tradesViewHTML(dt,st,notes=''){
 }
 // Summary page: every note written for the day (journal, review, premarket plan, trades) + the day's outcome screenshots
 function daySummaryHTML(key,dt){
-  const p=premarket[key]||{},tx=v=>String(v||'').trim();
+  const p=premarket[key]||{};
   const go=(v,l)=>`<a href="#" onclick="event.preventDefault();setDayView('${v}')">${l}</a>`;
-  const secs=[];
   const lines=(dayNotes[key]||'').split('\n').map(x=>x.trim()).filter(Boolean);
-  if(lines.length)secs.push(['Journal notes',`<ul class="ds-ul">${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`]);
-  const notes=secs.length?secs.map(([l,h])=>`<div class="ds-sec"><div class="ds-l">${esc(l)}</div>${h}</div>`).join('')
-    :`<div class="ds-empty">No journal notes for this day yet. Write them in the ${go('note','Daily journal')}.</div>`;
+  const plan=dsPlanHTML(p,go)||`<div class="ds-empty">No game plan for this day. ${go('plan','Write one in the Premarket plan →')}</div>`;
+  const notes=lines.length?`<ul class="ds-ul">${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`
+    :`<div class="ds-empty">No journal notes for this day yet. ${go('note','Write them in the Daily journal →')}</div>`;
+  // Day notes and Outcome sit side by side at the same height; Journal notes and Daily review run full width below
   return`<div class="ds">
-    <div class="pm-card"><div class="ds-h">Day notes${go('note','Edit in journal →')}</div>${dsPlanHTML(p,go)}${notes}</div>
+    <div class="pm-card"><div class="ds-h">Day notes</div>${plan}</div>
     <div class="pm-card"><div class="ds-h">Outcome of the day</div>${mkBlockHTML('note')}</div>
+    <div class="pm-card ds-full"><div class="ds-h">Journal notes${go('note','Edit in journal →')}</div>${notes}</div>
     <div class="pm-card ds-full">${dsReviewHTML(p,go)}</div>
   </div>`;
 }
