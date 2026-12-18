@@ -605,6 +605,8 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .dm-dot{width:5px;height:5px;border-radius:50%;background:var(--border2);}
 .dm-net{font-size:14px;font-weight:600;}
 .dm-hbtns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;}
+.dm-close{width:38px;padding:0!important;justify-content:center;font-size:16px!important;}
+.dm-close:hover{border-color:var(--red)!important;color:var(--red)!important;}
 .dm-hbtn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-family:var(--font-d);font-size:14px;font-weight:600;cursor:pointer;position:relative;}
 .dm-hbtn:hover{border-color:var(--accent);}
 .dm-hbtn.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
@@ -1898,6 +1900,7 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
         <button class="dm-hbtn" id="dmNoteBtn" onclick="setDayView('note')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2v4M16 2v4M8 11h8M8 15h5"/></svg>Daily journal</button>
         <button class="dm-hbtn" id="dmTradesBtn" onclick="setDayView('trades')" style="display:none">← Trades</button>
         <button class="dm-hbtn" id="dmAddBtn" onclick="openTradeModal(null,selectedDay)">+ Add trade</button>
+        <button class="dm-hbtn dm-close" onclick="closeDayPanel()" title="Close (Esc)" aria-label="Close">✕</button>
       </div>
     </div>
     <div class="dm-body" id="dmBody"></div>
