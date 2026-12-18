@@ -3176,10 +3176,10 @@ function djRulesHTML(key){
   const rules=rulesGet(),d=djGet(key),on=new Set(d.rChecks||[]);
   const head=`<div class="pm-h" style="justify-content:space-between;margin-bottom:2px">My Trading Rules<span style="display:flex;gap:6px">
       ${djRulesEdit?'':`<button class="dj-reset" onclick="djRulesReset()" ${(d.rChecks||[]).length?'':'disabled'} title="Untick every rule">↻ Reset</button>`}
-      <button class="dj-reset" onclick="djRulesEdit=!djRulesEdit;djRender('djRules',djRulesHTML)">${djRulesEdit?'✓ Done':'✎ Edit'}</button></span></div>
+      <button class="dj-reset" onclick="if(djRulesEdit)rulesSyncDom();djRulesEdit=!djRulesEdit;djRender('djRules',djRulesHTML)">${djRulesEdit?'✓ Done':'✎ Edit'}</button></span></div>
     <div class="pm-hint" style="margin:0 0 10px">Run through every rule before each trade${(d.rRuns||[]).length?` · <b style="color:var(--text)">${d.rRuns.length} trade${d.rRuns.length>1?'s':''} checked today</b>`:''}</div>`;
   if(djRulesEdit)return head+`<div class="st-ck-list">${rules.map((x,i)=>`<div class="st-ck-row"><span class="st-ck-n">${i+1}</span>
-      <textarea class="st-ck-ta" rows="1" placeholder="e.g. Only trade at a marked level" oninput="rulesEdit('${x.id}',this.value.replace(/\\s*[\\r\\n]+\\s*/g,' '))" onkeydown="if(event.key==='Enter'){event.preventDefault();rulesAdd()}">${esc(x.text||'')}</textarea>
+      <textarea class="st-ck-ta" data-rid="${x.id}" rows="1" placeholder="e.g. Only trade at a marked level" oninput="rulesEdit('${x.id}',this.value.replace(/\\s*[\\r\\n]+\\s*/g,' '))" onkeydown="if(event.key==='Enter'){event.preventDefault();rulesAdd()}">${esc(x.text||'')}</textarea>
       <span class="st-ck-mv"><button title="Move up" onclick="rulesMove('${x.id}',-1)"${i?'':' disabled'}>▲</button><button title="Move down" onclick="rulesMove('${x.id}',1)"${i<rules.length-1?'':' disabled'}>▼</button></span><button title="Remove" onclick="rulesDel('${x.id}')">✕</button></div>`).join('')}</div>
     <button class="btn" style="margin-top:8px" onclick="rulesAdd()">+ Add rule</button>`;
   const items=rules.filter(x=>(x.text||'').trim());
@@ -3213,10 +3213,12 @@ function djRunDel(i){const d=djGet(selectedDay,true);d.rRuns=(d.rRuns||[]).filte
 function djRuleCheck(id){const d=djGet(selectedDay,true),set=new Set(d.rChecks||[]);set.has(id)?set.delete(id):set.add(id);d.rChecks=[...set];djSave();djRender('djRules',djRulesHTML);}
 function djRulesReset(){const d=djGet(selectedDay,true);delete d.rChecks;djSave();djRender('djRules',djRulesHTML);}
 function rulesRender(focusLast){djRender('djRules',djRulesHTML);if(focusLast){const ins=document.querySelectorAll('#djRules .st-ck-row textarea');ins[ins.length-1]?.focus();}}
-function rulesAdd(){rulesGet().push({id:stUid(),text:''});rulesSave();rulesRender(true);}
+// Save whatever is typed in the rule boxes before any button redraws the list
+function rulesSyncDom(){let ch=0;document.querySelectorAll('#djRules textarea[data-rid]').forEach(ta=>{const x=rulesGet().find(r=>r.id===ta.dataset.rid),v=ta.value.replace(/\s*[\r\n]+\s*/g,' ');if(x&&x.text!==v){x.text=v;ch=1;}});if(ch)rulesSave();}
+function rulesAdd(){rulesSyncDom();rulesGet().push({id:stUid(),text:''});rulesSave();rulesRender(true);}
 function rulesEdit(id,v){const x=rulesGet().find(x=>x.id===id);if(x){x.text=v;rulesSave();}}
-function rulesDel(id){settings.tradingRules=rulesGet().filter(x=>x.id!==id);rulesSave();rulesRender();}
-function rulesMove(id,dd){const a=rulesGet(),i=a.findIndex(x=>x.id===id),j=i+dd;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];rulesSave();rulesRender();}
+function rulesDel(id){rulesSyncDom();settings.tradingRules=rulesGet().filter(x=>x.id!==id);rulesSave();rulesRender();}
+function rulesMove(id,dd){rulesSyncDom();const a=rulesGet(),i=a.findIndex(x=>x.id===id),j=i+dd;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];rulesSave();rulesRender();}
 function djPickStrat(id){const d=djGet(selectedDay,true);if(id)d.jStrat=id;else delete d.jStrat;delete d.jChecks;djSave();djRender('djStrat',djStratHTML);}
 function djCheck(iid){const d=djGet(selectedDay,true),set=new Set(d.jChecks||[]);set.has(iid)?set.delete(iid):set.add(iid);d.jChecks=[...set];djSave();djRender('djStrat',djStratHTML);}
 function djReset(){const d=djGet(selectedDay,true);delete d.jChecks;djSave();djRender('djStrat',djStratHTML);toast('Checklist reset for the next trade','success');}
