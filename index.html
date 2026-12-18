@@ -651,7 +651,9 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
 .ds-ul li::before{content:'';position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:1px;background:var(--accent);}
 .ds-empty{font-size:13px;color:var(--text3);line-height:1.5;}
 .ds-empty a{color:var(--accent);}
-.dsr{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);--rc:var(--text3);}
+.ds-full{grid-column:1/-1;}
+.dsr{--rc:var(--text3);}
+.dsr .ds-t{font-size:13.5px;line-height:1.55;}
 .dsr .ds-l{display:flex;justify-content:space-between;}.dsr .ds-l a{text-transform:none;letter-spacing:0;font-size:11.5px;color:var(--accent);text-decoration:none;}
 .dsr.yes{--rc:var(--green);}.dsr.partly{--rc:#f5a524;}.dsr.no{--rc:var(--red);}
 .dsr-v{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;border:1px solid var(--rc);background:color-mix(in srgb,var(--rc) 10%,transparent);margin-bottom:6px;}
@@ -3000,8 +3002,9 @@ function daySummaryHTML(key,dt){
   const notes=secs.length?secs.map(([l,h])=>`<div class="ds-sec"><div class="ds-l">${esc(l)}</div>${h}</div>`).join('')
     :`<div class="ds-empty">No journal notes for this day yet. Write them in the ${go('note','Daily journal')}.</div>`;
   return`<div class="ds">
-    <div class="pm-card"><div class="ds-h">Day notes${go('note','Edit in journal →')}</div>${dsPlanHTML(p,go)}${notes}${dsReviewHTML(p,go)}</div>
+    <div class="pm-card"><div class="ds-h">Day notes${go('note','Edit in journal →')}</div>${dsPlanHTML(p,go)}${notes}</div>
     <div class="pm-card"><div class="ds-h">Outcome of the day</div>${mkBlockHTML('note')}</div>
+    <div class="pm-card ds-full">${dsReviewHTML(p,go)}</div>
   </div>`;
 }
 // Summary table edits the trade's own notes (the same ones as Trade Notes in the trade form / panel)
@@ -3598,8 +3601,8 @@ function pmLvlNext(e,el){if(e.key!=='Enter')return;e.preventDefault();const all=
 // Day pop-up: the Daily Review from the journal (did I follow my plan + what I wrote)
 function dsReviewHTML(p,go){
   const RV={yes:['✓','Followed my plan'],partly:['~','Partly followed my plan'],no:['✕','Did not follow my plan']},v=RV[p.review],why=String(p.reviewWhy||'').trim();
-  if(!v&&!why)return`<div class="dsr dsr-empty"><div class="ds-l">Daily review</div>Not reviewed yet. ${go('note','Review the day →')}</div>`;
-  return`<div class="dsr ${p.review||''}"><div class="ds-l">Daily review ${go('note','Edit →')}</div>
+  if(!v&&!why)return`<div class="dsr dsr-empty"><div class="ds-h">Daily review</div>Not reviewed yet. ${go('note','Review the day →')}</div>`;
+  return`<div class="dsr ${p.review||''}"><div class="ds-h">Daily review${go('note','Edit in journal →')}</div>
     ${v?`<div class="dsr-v"><span>${v[0]}</span><b>${v[1]}</b></div>`:''}${why?`<div class="ds-t">${esc(why)}</div>`:''}</div>`;
 }
 // Day pop-up: the day's game plan (A+ setup + if / then scenarios), shown above the journal notes
