@@ -3179,7 +3179,7 @@ function djRulesHTML(key){
       <button class="dj-reset" onclick="djRulesEdit=!djRulesEdit;djRender('djRules',djRulesHTML)">${djRulesEdit?'✓ Done':'✎ Edit'}</button></span></div>
     <div class="pm-hint" style="margin:0 0 10px">Run through every rule before each trade${(d.rRuns||[]).length?` · <b style="color:var(--text)">${d.rRuns.length} trade${d.rRuns.length>1?'s':''} checked today</b>`:''}</div>`;
   if(djRulesEdit)return head+`<div class="st-ck-list">${rules.map((x,i)=>`<div class="st-ck-row"><span class="st-ck-n">${i+1}</span>
-      <textarea class="st-ck-ta" rows="1" placeholder="e.g. Only trade at a marked level" oninput="rulesEdit('${x.id}',this.value.replace(/\n/g,' '))" onkeydown="if(event.key==='Enter'){event.preventDefault();rulesAdd()}">${esc(x.text||'')}</textarea>
+      <textarea class="st-ck-ta" rows="1" placeholder="e.g. Only trade at a marked level" oninput="rulesEdit('${x.id}',this.value.replace(/\\s*[\\r\\n]+\\s*/g,' '))" onkeydown="if(event.key==='Enter'){event.preventDefault();rulesAdd()}">${esc(x.text||'')}</textarea>
       <span class="st-ck-mv"><button title="Move up" onclick="rulesMove('${x.id}',-1)"${i?'':' disabled'}>▲</button><button title="Move down" onclick="rulesMove('${x.id}',1)"${i<rules.length-1?'':' disabled'}>▼</button></span><button title="Remove" onclick="rulesDel('${x.id}')">✕</button></div>`).join('')}</div>
     <button class="btn" style="margin-top:8px" onclick="rulesAdd()">+ Add rule</button>`;
   const items=rules.filter(x=>(x.text||'').trim());
