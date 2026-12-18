@@ -3012,7 +3012,7 @@ function djOverviewHTML(key){
   const ctx=[COND[p.condition]&&`<span class="dj-chip ${pl?{long:'bull',short:'bear',fade:'neu'}[pl.k]:''}">${COND[p.condition]}</span>`,
     p.vaPos&&`<span class="dj-chip">${{above:'Above yVAH',inside:'Inside value',below:'Below yVAL'}[p.vaPos]}</span>`,
     p.vsClose&&`<span class="dj-chip ${p.vsClose==='above'?'bull':'bear'}">${p.vsClose==='above'?'▲ Above':'▼ Below'} y-close</span>`,
-    vx&&`<span class="dj-chip">VIX ${vx[1]}</span>`].filter(Boolean).join('');
+    (vx||p.vixDir)&&`<span class="dj-chip ${p.vixDir==='up'?'bear':p.vixDir==='down'?'bull':''}">VIX ${[vx?.[1],vixDirTxt(p)].filter(Boolean).join(' ')}</span>`].filter(Boolean).join('');
   return`<div class="pm-h" style="display:flex;justify-content:space-between;align-items:center">Today's plan ${pmHasContent(p)?`${go}Edit plan →</a>`:''}</div>
     ${play}${ctx?`<div class="djp-ctx">${ctx}</div>`:''}
     ${p.conditionWhy||p.biasWhy?`<div class="dj-why">${esc(p.conditionWhy||p.biasWhy)}</div>`:''}
@@ -3668,18 +3668,21 @@ const VIX_REG=[['low','Low <15',3,'Low VIX: tight ranges, moves tend to revert. 
   ['elev','High 20–30',1,'High VIX: trend days are more likely. Use wider stops and smaller size.'],
   ['high','Extreme 30+',1,'Extreme VIX: violent swings both ways. Cut size and expect fast moves.']];
 const COND_LBL={balance:'Balanced',imbUp:'Imbalanced up',imbDown:'Imbalanced down'};
+// VIX direction: rising VIX leans bearish (fear coming in), falling VIX leans bullish (fear leaving)
+const VIX_DIR=[['up','▲ Rising','bear',-1],['flat','– Flat','neu',0],['down','▼ Falling','bull',1]];
+function vixDirTxt(p){const x=VIX_DIR.find(y=>y[0]===p.vixDir);return x?x[1]:'';}
 function ctxCalc(p){
   if(!p.vaPos)return null;
   const vx=VIX_REG.find(x=>x[0]===p.vix),need=vx?vx[2]:2;
-  const d={above:2,inside:0,below:-2}[p.vaPos]+({above:1,below:-1}[p.vsClose]||0);
+  const d={above:2,inside:0,below:-2}[p.vaPos]+({above:1,below:-1}[p.vsClose]||0)+(VIX_DIR.find(x=>x[0]===p.vixDir)?.[3]||0);
   return{cond:Math.abs(d)>=need?(d>0?'imbUp':'imbDown'):'balance',d,need,vx};
 }
 function pmCtxCalcHTML(p){
   const c=ctxCalc(p),va={above:'Above yVAH',inside:'Inside value',below:'Below yVAL'}[p.vaPos];
   const chip=(l,v,cls)=>`<span class="ctx-in${v?'':' miss'}${cls?' '+cls:''}">${l}: <b>${v||'not set'}</b></span>`;
-  const ins=`<div class="ctx-ins">${chip('Value area',va,p.vaPos==='above'?'bull':p.vaPos==='below'?'bear':'')}${chip('Close',p.vsClose==='above'?'▲ Above':p.vsClose==='below'?'▼ Below':'',p.vsClose==='above'?'bull':p.vsClose==='below'?'bear':'')}${chip('VIX',c?.vx?c.vx[1]:VIX_REG.find(x=>x[0]===p.vix)?.[1],'')}</div>`;
+  const ins=`<div class="ctx-ins">${chip('Value area',va,p.vaPos==='above'?'bull':p.vaPos==='below'?'bear':'')}${chip('Close',p.vsClose==='above'?'▲ Above':p.vsClose==='below'?'▼ Below':'',p.vsClose==='above'?'bull':p.vsClose==='below'?'bear':'')}${chip('VIX',[c?.vx?c.vx[1]:VIX_REG.find(x=>x[0]===p.vix)?.[1],vixDirTxt(p)].filter(Boolean).join(' '),p.vixDir==='up'?'bear':p.vixDir==='down'?'bull':'')}</div>`;
   if(!c)return`${ins}<div class="ctx-res miss">Pick <b>Where is price now?</b> to calculate the condition.</div>`;
-  const why=c.d===0?'Price is inside value with no lean from the close.':Math.abs(c.d)<c.need?`Signals lean ${c.d>0?'up':'down'}, but not strongly enough${c.vx?' for this VIX regime':''}.`:`Value area${p.vsClose?' and close':''} point ${c.d>0?'up':'down'}${c.vx&&c.need<2?' and the VIX regime favors trend days':''}.`;
+  const why=c.d===0?(p.vaPos!=='inside'||p.vsClose||p.vixDir?'The signals cancel each other out: no clear lean.':'Price is inside value with no lean from the close.'):Math.abs(c.d)<c.need?`Signals lean ${c.d>0?'up':'down'}, but not strongly enough${c.vx?' for this VIX regime':''}.`:`${(()=>{const sg=Math.sign(c.d),l=[{above:1,below:-1}[p.vaPos]===sg&&'Value area',{above:1,below:-1}[p.vsClose]===sg&&'close',VIX_DIR.find(x=>x[0]===p.vixDir)?.[3]===sg&&'VIX direction'].filter(Boolean);return l.join(', ').replace(/, ([^,]*)$/,' and $1').replace(/^(.)/,m=>m.toUpperCase())+(l.length>1?' point':' points');})()} ${c.d>0?'up':'down'}${c.vx&&c.need<2?' and the VIX regime favors trend days':''}.`;
   const over=p.condition&&p.condition!==c.cond;
   return`${ins}<div class="ctx-res ${c.cond}"><span>Calculated condition</span><b>${COND_LBL[c.cond]}</b><small>${why}${c.vx?' '+c.vx[3]:' Pick a VIX regime to fine-tune.'}</small>
     ${over?`<div class="ctx-over">You set ${COND_LBL[p.condition]}. <a href="#" onclick="event.preventDefault();pmCtxAuto(true)">Use calculated</a></div>`:''}</div>`;
@@ -4005,6 +4008,7 @@ function planViewHTML(key){
             <div class="close-row"><input class="px-in" type="number" inputmode="decimal" step="any" value="${esc(p.yClose??'')}" placeholder="Yesterday's close" oninput="pmSet('yClose',this.value)">
               <div id="pmCloseSeg">${seg('vsClose',[['above','▲ Above','bull'],['below','▼ Below','bear']]).replace(/onclick="pmPick\('vsClose','([^']+)',this\)"/g,`onclick="pmPick('vsClose','$1',this);pmCtxAuto()"`)}</div></div>
             <label style="margin-top:12px">VIX regime</label>${seg('vix',VIX_REG.map(([v,l])=>[v,l,'neu'])).replace(/onclick="pmPick\('vix','([^']+)',this\)"/g,`onclick="pmPick('vix','$1',this);pmCtxAuto()"`)}
+            <label style="margin-top:12px">VIX direction</label>${seg('vixDir',VIX_DIR.map(([v,l,c])=>[v,l,c])).replace(/onclick="pmPick\('vixDir','([^']+)',this\)"/g,`onclick="pmPick('vixDir','$1',this);pmCtxAuto()"`)}
             <label style="margin-top:12px">Condition</label><div id="pmCondSeg">${seg('condition',[['balance','Balanced','neu'],['imbUp','Imbalanced up','bull'],['imbDown','Imbalanced down','bear']]).replace(/onclick="pmPick\('condition','([^']+)',this\)"/g,`onclick="pmPick('condition','$1',this);pmCtxRender()"`)}</div>
             <div style="margin-top:10px">${ta('conditionWhy','Why? e.g. Opened inside yesterday\'s value, rotating between VAH and VAL',3)}</div></div>
           <div class="ctx" id="pmCtx">${pmCtxHTML(p)}</div>
