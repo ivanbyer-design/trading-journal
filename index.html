@@ -1907,7 +1907,7 @@ body.sb-collapsed .main{border-top-left-radius:14px;}
     <div class="dm-foot">
       <span class="status" id="dmStatus"></span>
       <button class="dm-btn" onclick="closeDayPanel()">Cancel</button>
-      <button class="dm-btn primary" id="dmPrimary" onclick="dayPrimary()">View Details</button>
+      <button class="dm-btn primary" id="dmPrimary" onclick="dayPrimary()">View Trades</button>
     </div>
   </div>
 </div>
@@ -2950,7 +2950,7 @@ function renderDayModal(){
   if((dayNotes[key]||'').trim()||noteCharts[key]?.charts?.length)nb.insertAdjacentHTML('beforeend','<span class="has" title="Note saved"></span>');
   nb.childNodes.forEach(n=>{if(n.nodeType===3&&n.textContent.trim())n.textContent=dayView==='note'?'Close journal':'Daily journal';});
   document.getElementById('dmTradesBtn').style.display=dayView==='trades'?'none':'';
-  document.getElementById('dmPrimary').textContent=dayView==='trades'?'View Details':'Save';
+  document.getElementById('dmPrimary').textContent=dayView==='trades'?'View Trades':'Save';
   document.getElementById('dmStatus').textContent='';
   if(dayChart){dayChart.destroy();dayChart=null;}
   const body=document.getElementById('dmBody');
